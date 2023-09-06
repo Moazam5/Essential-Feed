@@ -14,6 +14,7 @@
 		FF98B1EF2AA85765008F4E6C /* RemoteFeedLoaderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF98B1EE2AA85765008F4E6C /* RemoteFeedLoaderTests.swift */; };
 		FF98B1F22AA8578F008F4E6C /* FeedItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF98B1F02AA8578F008F4E6C /* FeedItem.swift */; };
 		FF98B1F32AA8578F008F4E6C /* FeedLoader.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF98B1F12AA8578F008F4E6C /* FeedLoader.swift */; };
+		FF98B1F62AA8D2D0008F4E6C /* RemoteFeedLoader.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF98B1F52AA8D2D0008F4E6C /* RemoteFeedLoader.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -35,6 +36,7 @@
 		FF98B1EE2AA85765008F4E6C /* RemoteFeedLoaderTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteFeedLoaderTests.swift; sourceTree = "<group>"; };
 		FF98B1F02AA8578F008F4E6C /* FeedItem.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = FeedItem.swift; sourceTree = "<group>"; };
 		FF98B1F12AA8578F008F4E6C /* FeedLoader.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = FeedLoader.swift; sourceTree = "<group>"; };
+		FF98B1F52AA8D2D0008F4E6C /* RemoteFeedLoader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteFeedLoader.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -77,6 +79,7 @@
 		FF98B1D62AA8561D008F4E6C /* EssentialFeed */ = {
 			isa = PBXGroup;
 			children = (
+				FF98B1F42AA8D2B3008F4E6C /* Feed API */,
 				FF98B1D72AA8561D008F4E6C /* EssentialFeed.swift */,
 				FF98B1F02AA8578F008F4E6C /* FeedItem.swift */,
 				FF98B1F12AA8578F008F4E6C /* FeedLoader.swift */,
@@ -92,6 +95,14 @@
 				FF98B1EE2AA85765008F4E6C /* RemoteFeedLoaderTests.swift */,
 			);
 			path = EssentialFeedTests;
+			sourceTree = "<group>";
+		};
+		FF98B1F42AA8D2B3008F4E6C /* Feed API */ = {
+			isa = PBXGroup;
+			children = (
+				FF98B1F52AA8D2D0008F4E6C /* RemoteFeedLoader.swift */,
+			);
+			path = "Feed API";
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -203,6 +214,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				FF98B1F62AA8D2D0008F4E6C /* RemoteFeedLoader.swift in Sources */,
 				FF98B1F32AA8578F008F4E6C /* FeedLoader.swift in Sources */,
 				FF98B1F22AA8578F008F4E6C /* FeedItem.swift in Sources */,
 				FF98B1D92AA8561D008F4E6C /* EssentialFeed.docc in Sources */,

@@ -14,7 +14,7 @@ final class RemoteFeedLoaderTests: XCTestCase {
 	func test_init_doesNotRequestDataFromURL() {
 		let (_, client) = self.makeSUT()
 		
-		XCTAssertNil(client.requestedURL)
+		XCTAssertTrue(client.requestedURLs.isEmpty)
 	}
 	
 	func test_load_requestsDataFromURL() {
@@ -26,7 +26,7 @@ final class RemoteFeedLoaderTests: XCTestCase {
 		sut.load()
 		
 		// Act
-		XCTAssertEqual(url, client.requestedURL)
+		XCTAssertEqual([url], client.requestedURLs)
 	}
 	
 	func test_loadTwice_requestsDataFromURLTwice() {
@@ -46,11 +46,9 @@ final class RemoteFeedLoaderTests: XCTestCase {
 	}
 	
 	class HTTPClientSpy: HTTPClient {
-		var requestedURL: URL?
 		var requestedURLs = [URL]()
 		
 		func get(from url: URL) {
-			self.requestedURL = url
 			self.requestedURLs.append(url)
 		}
 	}

@@ -61,16 +61,16 @@ final class RemoteFeedLoaderTests: XCTestCase {
 	}
 	
 	class HTTPClientSpy: HTTPClient {
-		var requestedURLs = [URL]()
-		var completions = [(Error) -> Void]()
-		
+		var messages = [(url: URL, completion: (Error) -> Void)]()
+		var requestedURLs: [URL] {
+			return self.messages.map { $0.url }
+		}
 		func get(from url: URL, completion: @escaping (Error) -> Void) {
-			self.completions.append(completion)
-			self.requestedURLs.append(url)
+			self.messages.append((url, completion))
 		}
 		
 		func complete(with error: Error, at index: Int = 0) {
-			self.completions[index](error)
+			self.messages[index].completion(error)
 		}
 	}
 

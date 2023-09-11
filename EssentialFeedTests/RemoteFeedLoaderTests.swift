@@ -23,7 +23,7 @@ final class RemoteFeedLoaderTests: XCTestCase {
 		let (sut, client) = makeSUT(from: url)
 		
 		// Act
-		sut.load()
+		sut.load { _ in }
 		
 		// Assert
 		XCTAssertEqual([url], client.requestedURLs)
@@ -33,8 +33,8 @@ final class RemoteFeedLoaderTests: XCTestCase {
 		let url =  URL(string:"https://a-given-url.com")!
 		let (sut, client) = makeSUT(from: url)
 		
-		sut.load()
-		sut.load()
+		sut.load { _ in }
+		sut.load { _ in }
 		XCTAssertEqual(client.requestedURLs, [url, url])
 	}
 	

@@ -41,16 +41,16 @@ final class RemoteFeedLoaderTests: XCTestCase {
 	func test_load_deliversErrorOnClientError() {
 		// Arrange
 		let (sut, client) = self.makeSUT()
-		client.error = NSError(domain: "Test", code: 0)
-		var capturedError: RemoteFeedLoader.Error?
+		var completions = [(RemoteFeedLoader.Error)]()
 		
 		// Act
-		sut.load { error in
-			capturedError = error
-		}
+		sut.load { completions.append($0) }
+		
+		let clientError = NSError(domain: "Test", code: 0)
+		client.completions[0](clientError)
 		
 		// Assert
-		XCTAssertEqual(capturedError, .connectivity)
+		XCTAssertEqual(completions, [.connectivity])
 	}
 	
 	// MAR: - Helpers
@@ -62,13 +62,10 @@ final class RemoteFeedLoaderTests: XCTestCase {
 	
 	class HTTPClientSpy: HTTPClient {
 		var requestedURLs = [URL]()
-		var error: Error?
+		var completions = [(Error) -> Void]()
 		
 		func get(from url: URL, completion: @escaping (Error) -> Void) {
-			if let error = error {
-				completion(error)
-			}
-			  
+			self.completions.append(completion)
 			self.requestedURLs.append(url)
 		}
 	}

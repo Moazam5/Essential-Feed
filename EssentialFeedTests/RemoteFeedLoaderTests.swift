@@ -79,24 +79,24 @@ final class RemoteFeedLoaderTests: XCTestCase {
 	}
 	
 	class HTTPClientSpy: HTTPClient {
-		var messages = [(url: URL, completion: (Error?, HTTPURLResponse?) -> Void)]()
+		var messages = [(url: URL, completion: (HTTPClientResult) -> Void)]()
 		
 		var requestedURLs: [URL] {
 			return self.messages.map { $0.url }
 		}
 		
-		func get(from url: URL, completion: @escaping (Error?, HTTPURLResponse?) -> Void) {
+		func get(from url: URL, completion: @escaping (HTTPClientResult) -> Void) {
 			self.messages.append((url, completion))
 		}
 		
 		func complete(with error: Error, at index: Int = 0) {
-			self.messages[index].completion(error, nil)
+			self.messages[index].completion(.failure(error))
 		}
 		
 		func complete(withStatusCode code: Int, at index: Int = 0) {
 			let url = self.requestedURLs[index]
-			let httpResponse = HTTPURLResponse(url: url, statusCode: code, httpVersion: nil, headerFields: nil)
-			self.messages[index].completion(nil, httpResponse)
+			let httpResponse = HTTPURLResponse(url: url, statusCode: code, httpVersion: nil, headerFields: nil)!
+			self.messages[index].completion(.success(httpResponse))
 		}
 	}
 

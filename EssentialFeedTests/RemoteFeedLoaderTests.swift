@@ -53,7 +53,22 @@ final class RemoteFeedLoaderTests: XCTestCase {
 		XCTAssertEqual(completions, [.connectivity])
 	}
 	
-	// MAR: - Helpers
+	func test_load_deliversErrorOnNon200HTTPResponse() {
+		// Arrange Given
+		let (sut, client) = self.makeSUT()
+		var completion = [RemoteFeedLoader.Error]()
+		
+		// Act When
+		sut.load(completion: { completion.append($0)})
+		
+		client.complete(withStatusCode: 400)
+		XCTAssertEqual(completion, [.invalidData])
+		// Assert Then
+		
+		
+	}
+	// MARK: - Helpers
+	
 	func makeSUT(from url: URL = URL(string:"https://a-given-url.com")!) -> (sut: RemoteFeedLoader, client: HTTPClientSpy) {
 		let client = HTTPClientSpy()
 		let sut = RemoteFeedLoader(url: url, client: client)
@@ -61,16 +76,24 @@ final class RemoteFeedLoaderTests: XCTestCase {
 	}
 	
 	class HTTPClientSpy: HTTPClient {
-		var messages = [(url: URL, completion: (Error) -> Void)]()
+		var messages = [(url: URL, completion: (Error?, HTTPURLResponse?) -> Void)]()
+		
 		var requestedURLs: [URL] {
 			return self.messages.map { $0.url }
 		}
-		func get(from url: URL, completion: @escaping (Error) -> Void) {
+		
+		func get(from url: URL, completion: @escaping (Error?, HTTPURLResponse?) -> Void) {
 			self.messages.append((url, completion))
 		}
 		
 		func complete(with error: Error, at index: Int = 0) {
-			self.messages[index].completion(error)
+			self.messages[index].completion(error, nil)
+		}
+		
+		func complete(withStatusCode code: Int, at index: Int = 0) {
+			let url = self.requestedURLs[index]
+			let httpResponse = HTTPURLResponse(url: url, statusCode: code, httpVersion: nil, headerFields: nil)
+			self.messages[index].completion(nil, httpResponse)
 		}
 	}
 

@@ -56,13 +56,16 @@ final class RemoteFeedLoaderTests: XCTestCase {
 	func test_load_deliversErrorOnNon200HTTPResponse() {
 		// Arrange Given
 		let (sut, client) = self.makeSUT()
-		var completion = [RemoteFeedLoader.Error]()
 		
 		// Act When
-		sut.load(completion: { completion.append($0)})
+		let statusCodes = [199, 201, 300, 400, 500]
+		for (index, statusCode) in statusCodes.enumerated() {
+			var capturedError = [RemoteFeedLoader.Error]()
+			sut.load(completion: { capturedError.append($0)})
+			client.complete(withStatusCode: statusCode, at: index)
+			XCTAssertEqual(capturedError, [.invalidData])
+		}
 		
-		client.complete(withStatusCode: 400)
-		XCTAssertEqual(completion, [.invalidData])
 		// Assert Then
 		
 		

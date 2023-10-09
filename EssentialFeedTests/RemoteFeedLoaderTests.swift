@@ -64,7 +64,6 @@ final class RemoteFeedLoaderTests: XCTestCase {
 	}
 	
 	func test_load_deliversErrorOn200HTTPResponseWithInvalidJSON() {
-		// Arrange Given
 		let (sut, client) = self.makeSUT()
 		
 		self.expect(sut, toCompleteWithError: .invalidData) {
@@ -82,12 +81,12 @@ final class RemoteFeedLoaderTests: XCTestCase {
 	}
 	
 	private func expect(_ sut: RemoteFeedLoader, toCompleteWithError error: RemoteFeedLoader.Error, when action: () -> Void, file: StaticString = #file, line: UInt = #line) {
-		var capturedErrors = [RemoteFeedLoader.Error]()
-		sut.load(completion: { capturedErrors.append($0) })
+		var capturedResults = [RemoteFeedLoader.Result]()
+		sut.load(completion: { capturedResults.append($0) })
 		
 		action()
 		
-		XCTAssertEqual(capturedErrors, [error], file: file, line: line)
+		XCTAssertEqual(capturedResults, [.failure(error)], file: file, line: line)
 	}
 	
 	class HTTPClientSpy: HTTPClient {

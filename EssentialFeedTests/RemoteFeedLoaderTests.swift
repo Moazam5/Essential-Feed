@@ -41,35 +41,14 @@ final class RemoteFeedLoaderTests: XCTestCase {
 	func test_load_deliversErrorOnClientError() {
 		// Arrange
 		let (sut, client) = self.makeSUT()
-		var completions = [(RemoteFeedLoader.Error)]()
 		
-		// Act
-		sut.load { completions.append($0) }
-		
-		let clientError = NSError(domain: "Test", code: 0)
-		client.complete(with: clientError)
-
-		// Assert
-		XCTAssertEqual(completions, [.connectivity])
+		self.expect(sut, toCompleteWithError: .connectivity) {
+			let clientError = NSError(domain: "Test", code: 0)
+			client.complete(with: clientError)
+		}
 	}
 	
 	func test_load_deliversErrorOnNon200HTTPResponse() {
-		// Arrange Given
-		let (sut, client) = self.makeSUT()
-		
-		var completion = [RemoteFeedLoader.Error]()
-		
-		let invalidJSON = Data("Invalid JSON".utf8)
-		// Act When
-		sut.load(completion: {  completion.append($0)} )
-		client.complete(withStatusCode: 200, data: invalidJSON)
-		
-		XCTAssertEqual(completion, [.invalidData])
-		
-		
-	}
-	
-	func test_load_deliversErrorOn200HTTPResponseWithInvalidJSON() {
 		// Arrange Given
 		let (sut, client) = self.makeSUT()
 		
@@ -77,18 +56,38 @@ final class RemoteFeedLoaderTests: XCTestCase {
 		let statusCodes = [199, 201, 300, 400, 500]
 		// Assert Then
 		for (index, statusCode) in statusCodes.enumerated() {
-			var capturedError = [RemoteFeedLoader.Error]()
-			sut.load(completion: { capturedError.append($0)})
-			client.complete(withStatusCode: statusCode, at: index)
-			XCTAssertEqual(capturedError, [.invalidData])
+			self.expect(sut, toCompleteWithError: .invalidData) {
+				client.complete(withStatusCode: statusCode, at: index)
+				
+			}
 		}
 	}
+	
+	func test_load_deliversErrorOn200HTTPResponseWithInvalidJSON() {
+		// Arrange Given
+		let (sut, client) = self.makeSUT()
+		
+		self.expect(sut, toCompleteWithError: .invalidData) {
+			let invalidJSON = Data("Invalid JSON".utf8)
+			client.complete(withStatusCode: 200, data: invalidJSON)
+		}
+	}
+	
 	// MARK: - Helpers
 	
 	func makeSUT(from url: URL = URL(string:"https://a-given-url.com")!) -> (sut: RemoteFeedLoader, client: HTTPClientSpy) {
 		let client = HTTPClientSpy()
 		let sut = RemoteFeedLoader(url: url, client: client)
 		return (sut, client)
+	}
+	
+	private func expect(_ sut: RemoteFeedLoader, toCompleteWithError error: RemoteFeedLoader.Error, when action: () -> Void, file: StaticString = #file, line: UInt = #line) {
+		var capturedErrors = [RemoteFeedLoader.Error]()
+		sut.load(completion: { capturedErrors.append($0) })
+		
+		action()
+		
+		XCTAssertEqual(capturedErrors, [error], file: file, line: line)
 	}
 	
 	class HTTPClientSpy: HTTPClient {
@@ -112,5 +111,5 @@ final class RemoteFeedLoaderTests: XCTestCase {
 			self.messages[index].completion(.success(data, httpResponse))
 		}
 	}
-
+	
 }

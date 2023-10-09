@@ -57,18 +57,31 @@ final class RemoteFeedLoaderTests: XCTestCase {
 		// Arrange Given
 		let (sut, client) = self.makeSUT()
 		
+		var completion = [RemoteFeedLoader.Error]()
+		
+		let invalidJSON = Data("Invalid JSON".utf8)
+		// Act When
+		sut.load(completion: {  completion.append($0)} )
+		client.complete(withStatusCode: 200, data: invalidJSON)
+		
+		XCTAssertEqual(completion, [.invalidData])
+		
+		
+	}
+	
+	func test_load_deliversErrorOn200HTTPResponseWithInvalidJSON() {
+		// Arrange Given
+		let (sut, client) = self.makeSUT()
+		
 		// Act When
 		let statusCodes = [199, 201, 300, 400, 500]
+		// Assert Then
 		for (index, statusCode) in statusCodes.enumerated() {
 			var capturedError = [RemoteFeedLoader.Error]()
 			sut.load(completion: { capturedError.append($0)})
 			client.complete(withStatusCode: statusCode, at: index)
 			XCTAssertEqual(capturedError, [.invalidData])
 		}
-		
-		// Assert Then
-		
-		
 	}
 	// MARK: - Helpers
 	
@@ -93,10 +106,10 @@ final class RemoteFeedLoaderTests: XCTestCase {
 			self.messages[index].completion(.failure(error))
 		}
 		
-		func complete(withStatusCode code: Int, at index: Int = 0) {
+		func complete(withStatusCode code: Int, data: Data = Data(), at index: Int = 0) {
 			let url = self.requestedURLs[index]
 			let httpResponse = HTTPURLResponse(url: url, statusCode: code, httpVersion: nil, headerFields: nil)!
-			self.messages[index].completion(.success(httpResponse))
+			self.messages[index].completion(.success(data, httpResponse))
 		}
 	}
 

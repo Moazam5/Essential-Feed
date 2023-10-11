@@ -39,7 +39,7 @@ public final class RemoteFeedLoader {
 		client.get(from: self.url, completion: { result in
 			switch result {
 				case let .success(data, _):
-					if let _ = try? JSONSerialization.jsonObject(with: data) {
+					if let _  = try? JSONSerialization.jsonObject(with: data) {
 						completion(.success([]))
 					} else {
 						completion(.failure(.invalidData))

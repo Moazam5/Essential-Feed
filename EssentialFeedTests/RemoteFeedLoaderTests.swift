@@ -42,7 +42,7 @@ final class RemoteFeedLoaderTests: XCTestCase {
 		// Arrange
 		let (sut, client) = self.makeSUT()
 		
-		self.expect(sut, toCompleteWithError: .connectivity) {
+		self.expect(sut, toCompleteWith: .failure(.connectivity)) {
 			let clientError = NSError(domain: "Test", code: 0)
 			client.complete(with: clientError)
 		}
@@ -56,7 +56,7 @@ final class RemoteFeedLoaderTests: XCTestCase {
 		let statusCodes = [199, 201, 300, 400, 500]
 		// Assert Then
 		for (index, statusCode) in statusCodes.enumerated() {
-			self.expect(sut, toCompleteWithError: .invalidData) {
+			self.expect(sut, toCompleteWith: .failure(.invalidData)) {
 				client.complete(withStatusCode: statusCode, at: index)
 				
 			}
@@ -66,7 +66,7 @@ final class RemoteFeedLoaderTests: XCTestCase {
 	func test_load_deliversErrorOn200HTTPResponseWithInvalidJSON() {
 		let (sut, client) = self.makeSUT()
 		
-		self.expect(sut, toCompleteWithError: .invalidData) {
+		self.expect(sut, toCompleteWith: .failure(.invalidData)) {
 			let invalidJSON = Data("Invalid JSON".utf8)
 			client.complete(withStatusCode: 200, data: invalidJSON)
 		}
@@ -75,14 +75,10 @@ final class RemoteFeedLoaderTests: XCTestCase {
 	func test_load_deliversNoItemsOn200HTTPResponseWithEmptyJSONList() {
 		let (sut, client) = self.makeSUT()
 		
-		var capturedResults = [RemoteFeedLoader.Result]()
-		sut.load(completion: { capturedResults.append($0) })
-		
-		let emptyListJSON = Data("{\"items\": []}".utf8)
-		client.complete(withStatusCode: 200, data: emptyListJSON)
-		
-		XCTAssertEqual(capturedResults, [.success([])])
-		
+		self.expect(sut, toCompleteWith: .success([])) {
+			let emptyListJSON = Data("{\"items\": []}".utf8)
+			client.complete(withStatusCode: 200, data: emptyListJSON)
+		}
 	}
 	
 	// MARK: - Helpers
@@ -93,13 +89,13 @@ final class RemoteFeedLoaderTests: XCTestCase {
 		return (sut, client)
 	}
 	
-	private func expect(_ sut: RemoteFeedLoader, toCompleteWithError error: RemoteFeedLoader.Error, when action: () -> Void, file: StaticString = #file, line: UInt = #line) {
+	private func expect(_ sut: RemoteFeedLoader, toCompleteWith result: RemoteFeedLoader.Result, when action: () -> Void, file: StaticString = #file, line: UInt = #line) {
 		var capturedResults = [RemoteFeedLoader.Result]()
 		sut.load(completion: { capturedResults.append($0) })
 		
 		action()
 		
-		XCTAssertEqual(capturedResults, [.failure(error)], file: file, line: line)
+		XCTAssertEqual(capturedResults, [result], file: file, line: line)
 	}
 	
 	class HTTPClientSpy: HTTPClient {

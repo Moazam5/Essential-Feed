@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		FF37D94B2ADB2ABB007B8FC7 /* HTTPClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF37D94A2ADB2ABB007B8FC7 /* HTTPClient.swift */; };
 		FF98B1D92AA8561D008F4E6C /* EssentialFeed.docc in Sources */ = {isa = PBXBuildFile; fileRef = FF98B1D82AA8561D008F4E6C /* EssentialFeed.docc */; };
 		FF98B1DF2AA8561D008F4E6C /* EssentialFeed.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = FF98B1D42AA8561D008F4E6C /* EssentialFeed.framework */; };
 		FF98B1E42AA8561D008F4E6C /* EssentialFeedTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF98B1E32AA8561D008F4E6C /* EssentialFeedTests.swift */; };
@@ -28,6 +29,7 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		FF37D94A2ADB2ABB007B8FC7 /* HTTPClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HTTPClient.swift; sourceTree = "<group>"; };
 		FF98B1D42AA8561D008F4E6C /* EssentialFeed.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = EssentialFeed.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		FF98B1D72AA8561D008F4E6C /* EssentialFeed.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EssentialFeed.swift; sourceTree = "<group>"; };
 		FF98B1D82AA8561D008F4E6C /* EssentialFeed.docc */ = {isa = PBXFileReference; lastKnownFileType = folder.documentationcatalog; path = EssentialFeed.docc; sourceTree = "<group>"; };
@@ -101,6 +103,7 @@
 			isa = PBXGroup;
 			children = (
 				FF98B1F52AA8D2D0008F4E6C /* RemoteFeedLoader.swift */,
+				FF37D94A2ADB2ABB007B8FC7 /* HTTPClient.swift */,
 			);
 			path = "Feed API";
 			sourceTree = "<group>";
@@ -215,6 +218,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				FF98B1F62AA8D2D0008F4E6C /* RemoteFeedLoader.swift in Sources */,
+				FF37D94B2ADB2ABB007B8FC7 /* HTTPClient.swift in Sources */,
 				FF98B1F32AA8578F008F4E6C /* FeedLoader.swift in Sources */,
 				FF98B1F22AA8578F008F4E6C /* FeedItem.swift in Sources */,
 				FF98B1D92AA8561D008F4E6C /* EssentialFeed.docc in Sources */,

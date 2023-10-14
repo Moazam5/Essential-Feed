@@ -57,7 +57,8 @@ final class RemoteFeedLoaderTests: XCTestCase {
 		// Assert Then
 		for (index, statusCode) in statusCodes.enumerated() {
 			self.expect(sut, toCompleteWith: .failure(.invalidData)) {
-				client.complete(withStatusCode: statusCode, at: index)
+				let json = makeItemsJSON([])
+				client.complete(withStatusCode: statusCode, data: json, at: index)
 				
 			}
 		}
@@ -146,7 +147,7 @@ final class RemoteFeedLoaderTests: XCTestCase {
 			self.messages[index].completion(.failure(error))
 		}
 		
-		func complete(withStatusCode code: Int, data: Data = Data(), at index: Int = 0) {
+		func complete(withStatusCode code: Int, data: Data, at index: Int = 0) {
 			let url = self.requestedURLs[index]
 			let httpResponse = HTTPURLResponse(url: url, statusCode: code, httpVersion: nil, headerFields: nil)!
 			self.messages[index].completion(.success(data, httpResponse))

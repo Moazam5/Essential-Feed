@@ -56,7 +56,7 @@ final class RemoteFeedLoaderTests: XCTestCase {
 		let statusCodes = [199, 201, 300, 400, 500]
 		// Assert Then
 		for (index, statusCode) in statusCodes.enumerated() {
-			self.expect(sut, toCompleteWith: .failure(.invalidData)) {
+			self.expect(sut, toCompleteWith: .failure(.invalidData))    {
 				let json = makeItemsJSON([])
 				client.complete(withStatusCode: statusCode, data: json, at: index)
 				

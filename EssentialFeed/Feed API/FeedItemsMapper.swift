@@ -16,7 +16,6 @@ internal final class FeedItemsMapper {
 		}
 	}
 	
-
 	// Model for API
 	private struct Item: Decodable {
 		let id: UUID

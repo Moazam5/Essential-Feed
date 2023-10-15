@@ -27,7 +27,8 @@ public final class RemoteFeedLoader {
 	}
 	
 	public func load(completion: @escaping (Result) -> Void) {
-		client.get(from: self.url, completion: { result in
+		client.get(from: self.url, completion: { [weak self] result in
+			guard self != nil else { return }
 			switch result {
 				case let .success(data, response):
 					completion(FeedItemsMapper.map(data, from: response))

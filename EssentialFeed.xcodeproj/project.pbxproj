@@ -62,6 +62,14 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		FF37D94E2ADC91FB007B8FC7 /* Feed API */ = {
+			isa = PBXGroup;
+			children = (
+				FF98B1EE2AA85765008F4E6C /* RemoteFeedLoaderTests.swift */,
+			);
+			path = "Feed API";
+			sourceTree = "<group>";
+		};
 		FF98B1CA2AA8561D008F4E6C = {
 			isa = PBXGroup;
 			children = (
@@ -96,7 +104,7 @@
 			isa = PBXGroup;
 			children = (
 				FF98B1E32AA8561D008F4E6C /* EssentialFeedTests.swift */,
-				FF98B1EE2AA85765008F4E6C /* RemoteFeedLoaderTests.swift */,
+				FF37D94E2ADC91FB007B8FC7 /* Feed API */,
 			);
 			path = EssentialFeedTests;
 			sourceTree = "<group>";

@@ -42,7 +42,7 @@ final class RemoteFeedLoaderTests: XCTestCase {
 		// Arrange
 		let (sut, client) = self.makeSUT()
 		
-		self.expect(sut, toCompleteWith: .failure(.connectivity)) {
+		self.expect(sut, toCompleteWith: .failure(RemoteFeedLoader.Error.connectivity)) {
 			let clientError = NSError(domain: "Test", code: 0)
 			client.complete(with: clientError)
 		}
@@ -56,7 +56,7 @@ final class RemoteFeedLoaderTests: XCTestCase {
 		let statusCodes = [199, 201, 300, 400, 500]
 		// Assert Then
 		for (index, statusCode) in statusCodes.enumerated() {
-			self.expect(sut, toCompleteWith: .failure(.invalidData)) {
+			self.expect(sut, toCompleteWith: .failure(RemoteFeedLoader.Error.invalidData)) {
 				let json = makeItemsJSON([])
 				client.complete(withStatusCode: statusCode, data: json, at: index)
 				
@@ -67,7 +67,7 @@ final class RemoteFeedLoaderTests: XCTestCase {
 	func test_load_deliversErrorOn200HTTPResponseWithInvalidJSON() {
 		let (sut, client) = self.makeSUT()
 		
-		self.expect(sut, toCompleteWith: .failure(.invalidData)) {
+		self.expect(sut, toCompleteWith: .failure(RemoteFeedLoader.Error .invalidData)) {
 			let invalidJSON = Data("Invalid JSON".utf8)
 			client.complete(withStatusCode: 200, data: invalidJSON)
 		}
@@ -154,8 +154,8 @@ final class RemoteFeedLoaderTests: XCTestCase {
 			switch (receivedResult, expectedResult) {
 				case let (.success(expectedResult), .success(receivedResult)):
 					XCTAssertEqual(expectedResult, receivedResult, file: file, line: line)
-				case let (.failure(expectedResult), .failure(receivedResult)):
-					XCTAssertEqual(expectedResult, receivedResult, file: file, line: line)
+				case let (.failure(expectedError as RemoteFeedLoader.Error), .failure(receivedError as RemoteFeedLoader.Error )):
+					XCTAssertEqual(expectedError, receivedError, file: file, line: line)
 				default:
 					XCTFail("Expected result \(expectedResult) got \(receivedResult) instead", file: file, line: line)
 			}

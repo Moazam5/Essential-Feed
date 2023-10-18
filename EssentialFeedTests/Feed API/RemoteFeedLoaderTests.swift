@@ -42,7 +42,7 @@ final class RemoteFeedLoaderTests: XCTestCase {
 		// Arrange
 		let (sut, client) = self.makeSUT()
 		
-		self.expect(sut, toCompleteWith: .failure(RemoteFeedLoader.Error.connectivity)) {
+		self.expect(sut, toCompleteWith: self.failure(.connectivity )) {
 			let clientError = NSError(domain: "Test", code: 0)
 			client.complete(with: clientError)
 		}
@@ -56,7 +56,7 @@ final class RemoteFeedLoaderTests: XCTestCase {
 		let statusCodes = [199, 201, 300, 400, 500]
 		// Assert Then
 		for (index, statusCode) in statusCodes.enumerated() {
-			self.expect(sut, toCompleteWith: .failure(RemoteFeedLoader.Error.invalidData)) {
+			self.expect(sut, toCompleteWith: self.failure(.invalidData)) {
 				let json = makeItemsJSON([])
 				client.complete(withStatusCode: statusCode, data: json, at: index)
 				
@@ -67,7 +67,7 @@ final class RemoteFeedLoaderTests: XCTestCase {
 	func test_load_deliversErrorOn200HTTPResponseWithInvalidJSON() {
 		let (sut, client) = self.makeSUT()
 		
-		self.expect(sut, toCompleteWith: .failure(RemoteFeedLoader.Error .invalidData)) {
+		self.expect(sut, toCompleteWith: self.failure(.invalidData)) {
 			let invalidJSON = Data("Invalid JSON".utf8)
 			client.complete(withStatusCode: 200, data: invalidJSON)
 		}
@@ -164,6 +164,10 @@ final class RemoteFeedLoaderTests: XCTestCase {
 		
 		action()
 		wait(for: [exp], timeout: 1.0)
+	}
+	
+	private func failure(_ error: RemoteFeedLoader.Error) -> RemoteFeedLoader.Result {
+		return .failure(error)
 	}
 	
 	class HTTPClientSpy: HTTPClient {

@@ -40,7 +40,7 @@ class URLSessionHTTPClient {
 	 }
 	 
 	 func test_getFromURL_performsGETRequestWithURL() {
-		 let url = URL(string: "https://any-url.com")!
+		 let url = self.anyURL()
 		 let exp = expectation(description: "Wait for request")
 		 
 		 URLProtocolStub.observeRequests { request in
@@ -55,7 +55,7 @@ class URLSessionHTTPClient {
 	 }
 	 
 	 func test_getFromURL_failsOnRequestError() {
-		 let url = URL(string: "https://any-url.com")!
+		 let url = self.anyURL()
 		 let error = NSError(domain: "Any Domain", code: 1)
 
 		 URLProtocolStub.stub(url: url, data: nil, response: nil, error: error)
@@ -81,6 +81,10 @@ class URLSessionHTTPClient {
 		 let sut = URLSessionHTTPClient()
 		 trackForMemoryLeaks(sut, file: file, line: line)
 		 return sut
+	 }
+	 
+	 private func anyURL() -> URL {
+		 return URL(string: "https://any-url.com")!
 	 }
 	 
 	 private class URLProtocolStub: URLProtocol {

@@ -33,7 +33,7 @@ class URLSessionHTTPClient {
 		 let url = URL(string: "https://any-url.com")!
 		 let error = NSError(domain: "Any Domain", code: 1)
 
-		 URLProtocolStub.stub(url: url, error: error)
+		 URLProtocolStub.stub(url: url, data: nil, response: nil, error: error)
 		 let sut = URLSessionHTTPClient()
 		 
 		 let exp = expectation(description: "wait for completion")
@@ -58,11 +58,13 @@ class URLSessionHTTPClient {
 		private static var stubs = [URL: Stub]()
 		 
 		 private struct Stub {
+			 let data: Data?
+			 let response: URLResponse?
 			 let error: Error?
 		 }
 		 
-		 static func stub(url: URL, error: Error? = nil) {
-			 stubs[url] = Stub(error: error)
+		 static func stub(url: URL, data: Data?, response: URLResponse?,  error: Error?) {
+			 stubs[url] = Stub(data: data, response: response, error: error)
 		 }
 		 
 		 static func startInterceptingRequests() {
@@ -87,6 +89,14 @@ class URLSessionHTTPClient {
 		 
 		 override func startLoading() {
 			 guard let url = request.url, let stub = URLProtocolStub.stubs[url] else { return }
+			 
+			 if let data = stub.data {
+				 self.client?.urlProtocol(self, didLoad: data)
+			 }
+			 
+			 if let response = stub.response {
+				 self.client?.urlProtocol(self, didReceive: response, cacheStoragePolicy: .notAllowed)
+			 }
 			 
 			 if let error = stub.error {
 				 self.client?.urlProtocol(self, didFailWithError: error)

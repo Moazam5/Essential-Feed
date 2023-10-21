@@ -49,7 +49,7 @@ class URLSessionHTTPClient {
 			 exp.fulfill()
 		 }
 		 
-		 URLSessionHTTPClient().get(from: url) { _ in }
+		 makeSUT().get(from: url) { _ in }
 		 
 		 wait(for: [exp], timeout: 1.0)
 	 }
@@ -59,10 +59,9 @@ class URLSessionHTTPClient {
 		 let error = NSError(domain: "Any Domain", code: 1)
 
 		 URLProtocolStub.stub(url: url, data: nil, response: nil, error: error)
-		 let sut = URLSessionHTTPClient()
 		 
 		 let exp = expectation(description: "wait for completion")
-		 sut.get(from: url) { result in
+		 makeSUT().get(from: url) { result in
 			 switch result {
 				 case .failure(let receivedError as NSError):
 					 // This was added to fix a bug when comparing just the error.
@@ -77,6 +76,10 @@ class URLSessionHTTPClient {
 	 }
 	 
 	 // MARK: - Helpers
+	 
+	 private func makeSUT() -> URLSessionHTTPClient {
+		 return URLSessionHTTPClient()
+	 }
 	 
 	 private class URLProtocolStub: URLProtocol {
 		 private static var stub: Stub?

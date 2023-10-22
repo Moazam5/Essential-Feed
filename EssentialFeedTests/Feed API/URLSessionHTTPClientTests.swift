@@ -69,8 +69,21 @@ class URLSessionHTTPClient {
 		 XCTAssertEqual(receivedError? .domain, requestError.domain)
 	 }
 	 
-	 func test_getFromURL_failsOnAllNilValues() {
+	 func test_getFromURL_failsOnAllInvalidRepresentationCases() {
+		 let nonHTTPURLResponse = URLResponse(url: self.anyURL(), mimeType: nil, expectedContentLength: 0, textEncodingName: nil)
+		 let anyHTTPURLResponse = HTTPURLResponse(url: self.anyURL(), statusCode: 200, httpVersion: nil, headerFields: nil)
+		 let anyData = Data()
+		 let anyError = NSError(domain: "Any Error", code: 0)
 		 XCTAssertNotNil(resultErrorFor(data: nil, response: nil, error: nil))
+		 XCTAssertNotNil(resultErrorFor(data: nil, response: nonHTTPURLResponse, error: nil))
+		 XCTAssertNotNil(resultErrorFor(data: nil, response: anyHTTPURLResponse, error: nil))
+		 XCTAssertNotNil(resultErrorFor(data: anyData, response: nil, error: nil))
+		 XCTAssertNotNil(resultErrorFor(data: anyData, response: nil, error: anyError))
+		 XCTAssertNotNil(resultErrorFor(data: nil, response: nonHTTPURLResponse, error: anyError))
+		 XCTAssertNotNil(resultErrorFor(data: nil, response: anyHTTPURLResponse, error: anyError))
+		 XCTAssertNotNil(resultErrorFor(data: anyData, response: nonHTTPURLResponse, error: anyError))
+		 XCTAssertNotNil(resultErrorFor(data: anyData, response: anyHTTPURLResponse, error: anyError))
+		 XCTAssertNotNil(resultErrorFor(data: anyData, response: nonHTTPURLResponse, error: nil))
 	 }
 	 
 	 // MARK: - Helpers

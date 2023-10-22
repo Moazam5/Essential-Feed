@@ -15,11 +15,15 @@ class URLSessionHTTPClient {
 		self.session = session
 	}
 	
+	struct UnexpectedValuesRepresentation: Error {}
+	
 	func get(from url: URL, completion: @escaping (HTTPClientResult) -> Void) {
 		let urlRequest = URLRequest(url: URL(string: "https://any-url.com")!)
 		session.dataTask(with: urlRequest) { _, _, error in
 			if let error {
 				completion(.failure(error))
+			} else {
+				completion(.failure(UnexpectedValuesRepresentation()))
 			}
 		}
 		.resume()
@@ -40,16 +44,20 @@ class URLSessionHTTPClient {
 	 }
 	 
 	 func test_getFromURL_performsGETRequestWithURL() {
+		 // Arrange
 		 let url = self.anyURL()
 		 let exp = expectation(description: "Wait for request")
 		 
+		 // Act
+
 		 URLProtocolStub.observeRequests { request in
+			 // Assert
 			 XCTAssertEqual(request.url, url)
 			 XCTAssertEqual(request.httpMethod, "GET")
 			 exp.fulfill()
 		 }
-		 
 		 makeSUT().get(from: url) { _ in }
+ 
 		 
 		 wait(for: [exp], timeout: 1.0)
 	 }
@@ -74,6 +82,25 @@ class URLSessionHTTPClient {
 		 }
 		 wait(for: [exp], timeout: 1.0)
 	 }
+	 
+	 func test_getFromURL_failsOnAllNilValues() {
+		 let url = self.anyURL()
+		 URLProtocolStub.stub(url: url, data: nil, response: nil, error: nil)
+		 
+		 let exp = expectation(description: "wait for completion")
+		 makeSUT().get(from: url) { result in
+			 switch result {
+				 case .failure:
+					 break
+				 default:
+					 XCTFail("Expected failure \(result) instead")
+			 }
+			 
+			 exp.fulfill()
+		 }
+		 wait(for: [exp], timeout: 1.0)
+	 }
+	 
 	 
 	 // MARK: - Helpers
 	 

@@ -63,44 +63,15 @@ class URLSessionHTTPClient {
 	 }
 	 
 	 func test_getFromURL_failsOnRequestError() {
-		 let url = self.anyURL()
-		 let error = NSError(domain: "Any Domain", code: 1)
 
-		 URLProtocolStub.stub(url: url, data: nil, response: nil, error: error)
-		 
-		 let exp = expectation(description: "wait for completion")
-		 makeSUT().get(from: url) { result in
-			 switch result {
-				 case .failure(let receivedError as NSError):
-					 // This was added to fix a bug when comparing just the error.
-					 XCTAssertEqual(receivedError.domain, error.domain)
-				 default:
-					 XCTFail("Expected failure with error \(error) , got \(result) instead")
-			 }
-			 
-			 exp.fulfill()
-		 }
-		 wait(for: [exp], timeout: 1.0)
+		 let requestError = NSError(domain: "Any Domain", code: 1)
+		 let receivedError = resultErrorFor(data: nil, response: nil, error: requestError) as NSError?
+		 XCTAssertEqual(receivedError? .domain, requestError.domain)
 	 }
 	 
 	 func test_getFromURL_failsOnAllNilValues() {
-		 let url = self.anyURL()
-		 URLProtocolStub.stub(url: url, data: nil, response: nil, error: nil)
-		 
-		 let exp = expectation(description: "wait for completion")
-		 makeSUT().get(from: url) { result in
-			 switch result {
-				 case .failure:
-					 break
-				 default:
-					 XCTFail("Expected failure \(result) instead")
-			 }
-			 
-			 exp.fulfill()
-		 }
-		 wait(for: [exp], timeout: 1.0)
+		 XCTAssertNotNil(resultErrorFor(data: nil, response: nil, error: nil))
 	 }
-	 
 	 
 	 // MARK: - Helpers
 	 
@@ -108,6 +79,28 @@ class URLSessionHTTPClient {
 		 let sut = URLSessionHTTPClient()
 		 trackForMemoryLeaks(sut, file: file, line: line)
 		 return sut
+	 }
+	 
+	 private func resultErrorFor(data: Data?, response: URLResponse?, error: Error?, file: StaticString = #file, line: UInt = #line) -> Error? {
+		 URLProtocolStub.stub(data: data, response: response, error: error)
+		 
+		 let sut = makeSUT(file: file, line: line)
+		 let exp = expectation(description: "wait for completion")
+		 var receivedError: Error?
+		 
+		 sut.get(from: anyURL()) { result in
+			 switch result {
+				 case let .failure(error):
+					 // This was added to fix a bug when comparing just the error.
+					receivedError = error
+				 default:
+					 XCTFail("Expected failure got \(result) instead", file: file, line: line)
+			 }
+			 
+			 exp.fulfill()
+		 }
+		 wait(for: [exp], timeout: 1.0)
+		 return receivedError
 	 }
 	 
 	 private func anyURL() -> URL {
@@ -124,7 +117,7 @@ class URLSessionHTTPClient {
 			 let error: Error?
 		 }
 		 
-		 static func stub(url: URL, data: Data?, response: URLResponse?,  error: Error?) {
+		 static func stub(data: Data?, response: URLResponse?,  error: Error?) {
 			 stub = Stub(data: data, response: response, error: error)
 		 }
 		 

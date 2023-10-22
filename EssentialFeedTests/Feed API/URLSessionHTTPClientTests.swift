@@ -19,9 +19,11 @@ class URLSessionHTTPClient {
 	
 	func get(from url: URL, completion: @escaping (HTTPClientResult) -> Void) {
 		let urlRequest = URLRequest(url: URL(string: "https://any-url.com")!)
-		session.dataTask(with: urlRequest) { _, _, error in
+		session.dataTask(with: urlRequest) { data, response, error in
 			if let error {
 				completion(.failure(error))
+			} else if let data = data, data.count > 0, let response = response as? HTTPURLResponse {
+				completion(.success(data, response ))
 			} else {
 				completion(.failure(UnexpectedValuesRepresentation()))
 			}
@@ -32,13 +34,13 @@ class URLSessionHTTPClient {
 
  class URLSessionHTTPClientTests: XCTestCase {
 	 
-	 override class func setUp() {
+	 override func setUp() {
 		 super.setUp()
 		 
 		 URLProtocolStub.startInterceptingRequests()
 	 }
 	 
-	 override class func tearDown() {
+	 override  func tearDown() {
 		 super.tearDown()
 		 URLProtocolStub.stopInterceptingRequests()
 	 }
@@ -64,7 +66,7 @@ class URLSessionHTTPClient {
 	 
 	 func test_getFromURL_failsOnRequestError() {
 
-		 let requestError = NSError(domain: "Any Domain", code: 1)
+		 let requestError = anyNSError()
 		 let receivedError = resultErrorFor(data: nil, response: nil, error: requestError) as NSError?
 		 XCTAssertEqual(receivedError? .domain, requestError.domain)
 	 }
@@ -82,6 +84,29 @@ class URLSessionHTTPClient {
 		 XCTAssertNotNil(resultErrorFor(data: anyData(), response: nonHTTPURLResponse(), error: nil))
 	 }
 	 
+	 func test_getFromURL_succeedsOnHTTPURLResponseWithData() {
+		 let data = anyData()
+		 let response = anyHTTPURLResponse()
+		 URLProtocolStub.stub(data: data, response: response, error: nil)
+		 
+		 let exp = expectation(description: "wait for completion, expecting success")
+		 
+		 makeSUT().get(from: anyURL()) { result in
+			 switch result {
+				 case let .success(receivedData, receivedResponse):
+					 XCTAssertEqual(receivedData, data)
+					 XCTAssertEqual(receivedResponse.url, response.url)
+					 XCTAssertEqual(receivedResponse.statusCode, response.statusCode)
+
+				default:
+					 XCTFail("Expected failure got \(result) instead")
+
+			 }
+			 exp.fulfill()
+		 }
+		 
+		 wait(for: [exp], timeout: 1.0)
+	 }
 	 // MARK: - Helpers
 	 
 	 private func makeSUT(file: StaticString = #file, line: UInt = #line) -> URLSessionHTTPClient {

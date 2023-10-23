@@ -8,30 +8,6 @@
 import XCTest
 import EssentialFeed
 
-class URLSessionHTTPClient: HTTPClient {
-	private let session: URLSession
-	
-	init(session: URLSession = .shared) {
-		self.session = session
-	}
-	
-	struct UnexpectedValuesRepresentation: Error {}
-	
-	func get(from url: URL, completion: @escaping (HTTPClientResult) -> Void) {
-		let urlRequest = URLRequest(url: URL(string: "https://any-url.com")!)
-		session.dataTask(with: urlRequest) { data, response, error in
-			if let error {
-				completion(.failure(error))
-			} else if let data = data, let response = response as? HTTPURLResponse {
-				completion(.success(data, response ))
-			} else {
-				completion(.failure(UnexpectedValuesRepresentation()))
-			}
-		}
-		.resume()
-	}
-}
-
  class URLSessionHTTPClientTests: XCTestCase {
 	 
 	 override func setUp() {

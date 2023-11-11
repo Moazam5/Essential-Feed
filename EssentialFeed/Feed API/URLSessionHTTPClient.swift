@@ -17,7 +17,7 @@ public class URLSessionHTTPClient: HTTPClient {
 	private struct UnexpectedValuesRepresentation: Error {}
 	
 	public func get(from url: URL, completion: @escaping (HTTPClientResult) -> Void) {
-		let urlRequest = URLRequest(url: URL(string: "https://any-url.com")!)
+		let urlRequest = URLRequest(url: url)
 		session.dataTask(with: urlRequest) { data, response, error in
 			if let error {
 				completion(.failure(error))

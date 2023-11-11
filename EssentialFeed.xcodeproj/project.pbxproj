@@ -9,6 +9,8 @@
 /* Begin PBXBuildFile section */
 		FF37D94B2ADB2ABB007B8FC7 /* HTTPClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF37D94A2ADB2ABB007B8FC7 /* HTTPClient.swift */; };
 		FF37D94D2ADB2B1E007B8FC7 /* FeedItemsMapper.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF37D94C2ADB2B1E007B8FC7 /* FeedItemsMapper.swift */; };
+		FF41A6FB2AFF22AF00F97169 /* EssentialFeedAPIEndToEndTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF41A6FA2AFF22AF00F97169 /* EssentialFeedAPIEndToEndTests.swift */; };
+		FF41A6FC2AFF22AF00F97169 /* EssentialFeed.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = FF98B1D42AA8561D008F4E6C /* EssentialFeed.framework */; };
 		FF64F0B62AE46BBA00D85265 /* XCTTestCase+MemoryLeakTracking.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF64F0B52AE46BBA00D85265 /* XCTTestCase+MemoryLeakTracking.swift */; };
 		FF64F0B82AE5FCBD00D85265 /* URLSessionHTTPClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF64F0B72AE5FCBD00D85265 /* URLSessionHTTPClient.swift */; };
 		FF71185D2AE0CEBC00166796 /* URLSessionHTTPClientTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF71185C2AE0CEBC00166796 /* URLSessionHTTPClientTests.swift */; };
@@ -23,6 +25,13 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
+		FF41A6FD2AFF22AF00F97169 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = FF98B1CB2AA8561D008F4E6C /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = FF98B1D32AA8561D008F4E6C;
+			remoteInfo = EssentialFeed;
+		};
 		FF98B1E02AA8561D008F4E6C /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = FF98B1CB2AA8561D008F4E6C /* Project object */;
@@ -36,6 +45,8 @@
 		FF37D94A2ADB2ABB007B8FC7 /* HTTPClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HTTPClient.swift; sourceTree = "<group>"; };
 		FF37D94C2ADB2B1E007B8FC7 /* FeedItemsMapper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeedItemsMapper.swift; sourceTree = "<group>"; };
 		FF41A6F32AFF1F6A00F97169 /* EssentialFeed.xctestplan */ = {isa = PBXFileReference; lastKnownFileType = file; name = EssentialFeed.xctestplan; path = EssentialFeedTests/EssentialFeed.xctestplan; sourceTree = SOURCE_ROOT; };
+		FF41A6F82AFF22AF00F97169 /* EssentialFeedAPIEndToEndTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = EssentialFeedAPIEndToEndTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		FF41A6FA2AFF22AF00F97169 /* EssentialFeedAPIEndToEndTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EssentialFeedAPIEndToEndTests.swift; sourceTree = "<group>"; };
 		FF64F0B52AE46BBA00D85265 /* XCTTestCase+MemoryLeakTracking.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "XCTTestCase+MemoryLeakTracking.swift"; sourceTree = "<group>"; };
 		FF64F0B72AE5FCBD00D85265 /* URLSessionHTTPClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = URLSessionHTTPClient.swift; sourceTree = "<group>"; };
 		FF71185C2AE0CEBC00166796 /* URLSessionHTTPClientTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = URLSessionHTTPClientTests.swift; sourceTree = "<group>"; };
@@ -51,6 +62,14 @@
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
+		FF41A6F52AFF22AF00F97169 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				FF41A6FC2AFF22AF00F97169 /* EssentialFeed.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		FF98B1D12AA8561D008F4E6C /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
@@ -74,10 +93,17 @@
 			children = (
 				FF64F0B42AE46B9B00D85265 /* Helpers */,
 				FF71185C2AE0CEBC00166796 /* URLSessionHTTPClientTests.swift */,
-				FF41A6F32AFF1F6A00F97169 /* EssentialFeed.xctestplan */,
 				FF98B1EE2AA85765008F4E6C /* RemoteFeedLoaderTests.swift */,
 			);
 			path = "Feed API";
+			sourceTree = "<group>";
+		};
+		FF41A6F92AFF22AF00F97169 /* EssentialFeedAPIEndToEndTests */ = {
+			isa = PBXGroup;
+			children = (
+				FF41A6FA2AFF22AF00F97169 /* EssentialFeedAPIEndToEndTests.swift */,
+			);
+			path = EssentialFeedAPIEndToEndTests;
 			sourceTree = "<group>";
 		};
 		FF64F0B42AE46B9B00D85265 /* Helpers */ = {
@@ -93,6 +119,7 @@
 			children = (
 				FF98B1D62AA8561D008F4E6C /* EssentialFeed */,
 				FF98B1E22AA8561D008F4E6C /* EssentialFeedTests */,
+				FF41A6F92AFF22AF00F97169 /* EssentialFeedAPIEndToEndTests */,
 				FF98B1D52AA8561D008F4E6C /* Products */,
 			);
 			sourceTree = "<group>";
@@ -102,6 +129,7 @@
 			children = (
 				FF98B1D42AA8561D008F4E6C /* EssentialFeed.framework */,
 				FF98B1DE2AA8561D008F4E6C /* EssentialFeedTests.xctest */,
+				FF41A6F82AFF22AF00F97169 /* EssentialFeedAPIEndToEndTests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -122,6 +150,7 @@
 			isa = PBXGroup;
 			children = (
 				FF98B1E32AA8561D008F4E6C /* EssentialFeedTests.swift */,
+				FF41A6F32AFF1F6A00F97169 /* EssentialFeed.xctestplan */,
 				FF37D94E2ADC91FB007B8FC7 /* Feed API */,
 			);
 			path = EssentialFeedTests;
@@ -152,6 +181,24 @@
 /* End PBXHeadersBuildPhase section */
 
 /* Begin PBXNativeTarget section */
+		FF41A6F72AFF22AF00F97169 /* EssentialFeedAPIEndToEndTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = FF41A6FF2AFF22AF00F97169 /* Build configuration list for PBXNativeTarget "EssentialFeedAPIEndToEndTests" */;
+			buildPhases = (
+				FF41A6F42AFF22AF00F97169 /* Sources */,
+				FF41A6F52AFF22AF00F97169 /* Frameworks */,
+				FF41A6F62AFF22AF00F97169 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				FF41A6FE2AFF22AF00F97169 /* PBXTargetDependency */,
+			);
+			name = EssentialFeedAPIEndToEndTests;
+			productName = EssentialFeedAPIEndToEndTests;
+			productReference = FF41A6F82AFF22AF00F97169 /* EssentialFeedAPIEndToEndTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
 		FF98B1D32AA8561D008F4E6C /* EssentialFeed */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = FF98B1E82AA8561D008F4E6C /* Build configuration list for PBXNativeTarget "EssentialFeed" */;
@@ -198,6 +245,9 @@
 				LastSwiftUpdateCheck = 1500;
 				LastUpgradeCheck = 1500;
 				TargetAttributes = {
+					FF41A6F72AFF22AF00F97169 = {
+						CreatedOnToolsVersion = 15.0;
+					};
 					FF98B1D32AA8561D008F4E6C = {
 						CreatedOnToolsVersion = 15.0;
 					};
@@ -221,11 +271,19 @@
 			targets = (
 				FF98B1D32AA8561D008F4E6C /* EssentialFeed */,
 				FF98B1DD2AA8561D008F4E6C /* EssentialFeedTests */,
+				FF41A6F72AFF22AF00F97169 /* EssentialFeedAPIEndToEndTests */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
+		FF41A6F62AFF22AF00F97169 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		FF98B1D22AA8561D008F4E6C /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -243,6 +301,14 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
+		FF41A6F42AFF22AF00F97169 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				FF41A6FB2AFF22AF00F97169 /* EssentialFeedAPIEndToEndTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		FF98B1D02AA8561D008F4E6C /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -271,6 +337,11 @@
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
+		FF41A6FE2AFF22AF00F97169 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = FF98B1D32AA8561D008F4E6C /* EssentialFeed */;
+			targetProxy = FF41A6FD2AFF22AF00F97169 /* PBXContainerItemProxy */;
+		};
 		FF98B1E12AA8561D008F4E6C /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			target = FF98B1D32AA8561D008F4E6C /* EssentialFeed */;
@@ -279,6 +350,38 @@
 /* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
+		FF41A7002AFF22AF00F97169 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = L7L29RXQWH;
+				GENERATE_INFOPLIST_FILE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 13.6;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.apple.EssentialFeedAPIEndToEndTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		FF41A7012AFF22AF00F97169 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = L7L29RXQWH;
+				GENERATE_INFOPLIST_FILE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 13.6;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.apple.EssentialFeedAPIEndToEndTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
 		FF98B1E62AA8561D008F4E6C /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -498,6 +601,15 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
+		FF41A6FF2AFF22AF00F97169 /* Build configuration list for PBXNativeTarget "EssentialFeedAPIEndToEndTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				FF41A7002AFF22AF00F97169 /* Debug */,
+				FF41A7012AFF22AF00F97169 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 		FF98B1CE2AA8561D008F4E6C /* Build configuration list for PBXProject "EssentialFeed" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (

@@ -22,15 +22,13 @@ final class EssentialFeedAPIEndToEndTests: XCTestCase {
 				XCTAssertEqual(items[5], self.item(at: 5))
 				XCTAssertEqual(items[6], self.item(at: 6))
 				XCTAssertEqual(items[7], self.item(at: 7))
-
+				
 			case let .failure(error):
 				XCTFail("Expected successful feed result, got \(error) instead.")
 				
 			default:
 				XCTFail("Expected successful feed result, got no result instead.")
 		}
-		
-		
 	}
 	
 	// MARK: - Helpers
@@ -53,7 +51,7 @@ final class EssentialFeedAPIEndToEndTests: XCTestCase {
 	}
 	private func item(at index: Int) -> FeedItem {
 		return FeedItem(id: uuid(at: index),
-						description: description(at: index), 
+						description: description(at: index),
 						location: location(at: index),
 						imageURL: imageURL(at: index))
 	}
@@ -83,7 +81,7 @@ final class EssentialFeedAPIEndToEndTests: XCTestCase {
 			"Description 8",
 		][index]
 	}
-
+	
 	private func location(at index: Int) -> String? {
 		return [
 			"Location 1",
@@ -98,15 +96,6 @@ final class EssentialFeedAPIEndToEndTests: XCTestCase {
 	}
 	
 	private func imageURL(at index: Int) -> URL {
-		return URL(string: [
-		"https://url-1.com",
-		"https://url-2.com",
-		"https://url-3.com",
-		"https://url-4.com",
-		"https://url-5.com",
-		"https://url-6.com",
-		"https://url-7.com",
-		"https://url-8.com",
-		][index])!
+		return URL(string: "https://url-\(index + 1).com")!
 	}
 }

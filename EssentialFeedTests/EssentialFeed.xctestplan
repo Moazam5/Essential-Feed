@@ -1,0 +1,24 @@
+{
+  "configurations" : [
+    {
+      "id" : "3C05D2DB-DD4F-4CD0-AAE5-E1372A1CD863",
+      "name" : "Configuration 1",
+      "options" : {
+
+      }
+    }
+  ],
+  "defaultOptions" : {
+    "testExecutionOrdering" : "random"
+  },
+  "testTargets" : [
+    {
+      "target" : {
+        "containerPath" : "container:EssentialFeed.xcodeproj",
+        "identifier" : "FF98B1DD2AA8561D008F4E6C",
+        "name" : "EssentialFeedTests"
+      }
+    }
+  ],
+  "version" : 1
+}

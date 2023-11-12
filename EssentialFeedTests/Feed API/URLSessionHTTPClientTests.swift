@@ -24,20 +24,23 @@ import EssentialFeed
 	 func test_getFromURL_performsGETRequestWithURL() {
 		 // Arrange
 		 let url = self.anyURL()
-		 let exp = expectation(description: "Wait for request")
+		 var receivedRequests = [URLRequest]()
 		 
 		 // Act
-
+		 
 		 URLProtocolStub.observeRequests { request in
-			 // Assert
-			 XCTAssertEqual(request.url, url)
-			 XCTAssertEqual(request.httpMethod, "GET")
-			 exp.fulfill()
+			 receivedRequests.append(request)
 		 }
-		 makeSUT().get(from: url) { _ in }
- 
+		 
+		 let exp = expectation(description: "Wait for request completion")
+		 makeSUT().get(from: url) { _ in  exp.fulfill()}
+		 
 		 
 		 wait(for: [exp], timeout: 1.0)
+		 
+		 XCTAssertEqual(receivedRequests.count, 1)
+		 XCTAssertEqual(receivedRequests.first?.url, url)
+		 XCTAssertEqual(receivedRequests.first?.httpMethod, "GET")
 	 }
 	 
 	 func test_getFromURL_failsOnRequestError() {
@@ -179,7 +182,6 @@ import EssentialFeed
 		 }
 		 
 		 override class func canInit(with request: URLRequest) -> Bool {
-			 self.requestObserver?(request)
 			 return true
 		 }
 		 
@@ -188,6 +190,11 @@ import EssentialFeed
 		 }
 		 
 		 override func startLoading() {
+			 if let requestObserver = URLProtocolStub.requestObserver {
+				 client?.urlProtocolDidFinishLoading(self)
+				 return requestObserver(request)
+			 }
+			 
 			 if let data = URLProtocolStub.stub?.data {
 				 self.client?.urlProtocol(self, didLoad: data)
 			 }

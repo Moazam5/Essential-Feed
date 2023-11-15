@@ -90,7 +90,6 @@
 		FF37D94E2ADC91FB007B8FC7 /* Feed API */ = {
 			isa = PBXGroup;
 			children = (
-				FF64F0B42AE46B9B00D85265 /* Helpers */,
 				FF98B1EE2AA85765008F4E6C /* LoadFeedFromRemoteUseCaseTests.swift */,
 				FF71185C2AE0CEBC00166796 /* URLSessionHTTPClientTests.swift */,
 			);
@@ -155,6 +154,7 @@
 		FF98B1E22AA8561D008F4E6C /* EssentialFeedTests */ = {
 			isa = PBXGroup;
 			children = (
+				FF64F0B42AE46B9B00D85265 /* Helpers */,
 				FF41A7092B05630D00F97169 /* Feed Cache */,
 				FF41A6F32AFF1F6A00F97169 /* EssentialFeed.xctestplan */,
 				FF37D94E2ADC91FB007B8FC7 /* Feed API */,

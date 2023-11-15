@@ -15,20 +15,35 @@ class LocalFeedLoader {
 	}
 	
 	func save(_ items: [FeedItem]) {
-		self.store.deleteCachedFeedCallCount()
+		self.store.deleteCachedFeed { [unowned self] error in
+			if error == nil {
+				self.store.insert(items)
+			}
+		}
 	}
 }
 
 class FeedStore {
 	var deleteCacheFeedCallCount = 0
 	var insertCallCount = 0
+	typealias DeletionCompletion = (NSError?) -> ()
+	private var deletionCompletions: [DeletionCompletion] = []
 	
-	func deleteCachedFeedCallCount() {
+	func deleteCachedFeed(completion: @escaping DeletionCompletion) {
 		self.deleteCacheFeedCallCount += 1
+		deletionCompletions.append(completion)
 	}
 	
-	func completeDeletion(with error: NSError) {
-		
+	func completeDeletion(with error: NSError, at index: Int = 0) {
+		self.deletionCompletions[index](error)
+	}
+	
+	func completeDeletionSuccessfully(at index: Int = 0) {
+		self.deletionCompletions[index](nil)
+	}
+	
+	func insert(_ items: [FeedItem]) {
+		self.insertCallCount += 1
 	}
 }
 
@@ -58,7 +73,17 @@ class CacheFeedUseCaseTests: XCTestCase {
 		store.completeDeletion(with: deletionError)
 		
 		XCTAssertEqual(store.insertCallCount, 0)
+	}
+	
+	func test_save_requestsNewCacheInsertionOnSuccessfulDeletion() {
+		let (sut, store) = self.makeSUT()
+		let items = [createUniqueItem(), createUniqueItem()]
 
+		sut.save(items)
+		
+		store.completeDeletionSuccessfully()
+		
+		XCTAssertEqual(store.insertCallCount, 1)
 	}
 	// MARK: - Helpers
 	

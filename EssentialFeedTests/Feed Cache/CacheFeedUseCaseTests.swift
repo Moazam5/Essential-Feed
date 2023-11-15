@@ -37,8 +37,7 @@ class CacheFeedUseCaseTests: XCTestCase {
 	}
 	
 	func test_save_requestCacheDeletion() {
-		let store = FeedStore()
-		let sut = LocalFeedLoader(store: store)
+		let (sut, store) = self.makeSUT()
 		let items = [createUniqueItem(), createUniqueItem()]
 		
 		sut.save(items)
@@ -48,6 +47,12 @@ class CacheFeedUseCaseTests: XCTestCase {
 	
 	// MARK: - Helpers
 	
+	private func makeSUT() -> (sut: LocalFeedLoader, store: FeedStore) {
+		let store = FeedStore()
+		let sut = LocalFeedLoader(store: store)
+		
+		return (sut, store)
+	}
 	private func createUniqueItem() -> FeedItem {
 		return FeedItem(id: UUID(), description: "any", location: "any", imageURL: anyURL())
 	}

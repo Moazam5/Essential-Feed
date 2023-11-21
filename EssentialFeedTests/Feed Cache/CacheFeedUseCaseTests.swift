@@ -28,7 +28,6 @@ class LocalFeedLoader {
 
 class FeedStore {
 	var deleteCacheFeedCallCount = 0
-	var insertCallCount = 0
 	typealias DeletionCompletion = (NSError?) -> ()
 	private var deletionCompletions: [DeletionCompletion] = []
 	
@@ -38,7 +37,7 @@ class FeedStore {
 		self.deleteCacheFeedCallCount += 1
 		deletionCompletions.append(completion)
 	}
-	
+	 
 	func completeDeletion(with error: NSError, at index: Int = 0) {
 		self.deletionCompletions[index](error)
 	}
@@ -48,7 +47,6 @@ class FeedStore {
 	}
 	
 	func insert(_ items: [FeedItem], timestamp: Date) {
-		self.insertCallCount += 1
 		self.insertions.append((items, timestamp))
 	}
 }
@@ -78,17 +76,7 @@ class CacheFeedUseCaseTests: XCTestCase {
 		sut.save(items)
 		store.completeDeletion(with: deletionError)
 		
-		XCTAssertEqual(store.insertCallCount, 0)
-	}
-	
-	func test_save_requestsNewCacheInsertionOnSuccessfulDeletion() {
-		let (sut, store) = self.makeSUT()
-		let items = [createUniqueItem(), createUniqueItem()]
-
-		sut.save(items)
-		store.completeDeletionSuccessfully()
-		
-		XCTAssertEqual(store.insertCallCount, 1)
+		XCTAssertEqual(store.insertions.count, 0)
 	}
 	
 	func test_save_requestsNewCacheInsertionWithTimestampsOnSuccessfulDeletion() {

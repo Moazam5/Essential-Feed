@@ -19,9 +19,10 @@ class LocalFeedLoader {
 	
 	func save(_ items: [FeedItem], completion: @escaping (Error?) -> Void) {
 		self.store.deleteCachedFeed { [unowned self] error in
-			completion(error)
 			if error == nil {
-				self.store.insert(items, timestamp: self.currentDate() )
+				self.store.insert(items, timestamp: self.currentDate(), completion: completion)
+			} else {
+				completion(error)
 			}
 		}
 	}
@@ -31,6 +32,8 @@ class FeedStore {
 	typealias DeletionCompletion = (NSError?) -> ()
 	private var deletionCompletions: [DeletionCompletion] = []
 	 
+	typealias InsertionCompletion = (NSError?) -> Void
+	private var insertionCompletions: [(NSError?) -> Void] = []
 	enum ReceivedMessage: Equatable {
 		case deleteCacheFeed
 		case insert([FeedItem], Date)
@@ -51,7 +54,12 @@ class FeedStore {
 		self.deletionCompletions[index](nil)
 	}
 	
-	func insert(_ items: [FeedItem], timestamp: Date) {
+	func completeInsertion(with error: NSError, at index: Int = 0) {
+		self.insertionCompletions[index](error)
+	}
+	
+	func insert(_ items: [FeedItem], timestamp: Date, completion: @escaping InsertionCompletion) {
+		self.insertionCompletions.append(completion)
 		self.receivedMessages.append(.insert(items, timestamp))
 	}
 }
@@ -107,8 +115,25 @@ class CacheFeedUseCaseTests: XCTestCase {
 		}
 		
 		store.completeDeletion(with: deletionError)
-		wait(for: [exp], timeout: 1.0) 
+		wait(for: [exp], timeout: 1.0)
 		XCTAssertEqual(deletionError, receivedError as? NSError)
+	}
+	
+	func test_save_failsOnInsertionError() {
+		let (sut, store) = self.makeSUT()
+		let items = [createUniqueItem(), createUniqueItem()]
+		let insertionError = self.anyNSError()
+		var receivedError: Error?
+		let exp = expectation(description: "Wait for save to complete")
+		sut.save(items) { error in
+			receivedError = error
+			exp.fulfill()
+		}
+		
+		store.completeDeletionSuccessfully()
+		store.completeInsertion(with: insertionError)
+		wait(for: [exp], timeout: 1.0)
+		XCTAssertEqual(insertionError, receivedError as? NSError)
 	}
 	
 	// MARK: - Helpers

@@ -17,8 +17,9 @@ class LocalFeedLoader {
 		self.currentDate = currentDate
 	}
 	
-	func save(_ items: [FeedItem]) {
+	func save(_ items: [FeedItem], completion: @escaping (Error?) -> Void) {
 		self.store.deleteCachedFeed { [unowned self] error in
+			completion(error)
 			if error == nil {
 				self.store.insert(items, timestamp: self.currentDate() )
 			}
@@ -52,7 +53,7 @@ class FeedStore {
 	
 	func insert(_ items: [FeedItem], timestamp: Date) {
 		self.receivedMessages.append(.insert(items, timestamp))
- 	}
+	}
 }
 
 class CacheFeedUseCaseTests: XCTestCase {
@@ -68,7 +69,7 @@ class CacheFeedUseCaseTests: XCTestCase {
 		let (sut, store) = self.makeSUT()
 		let items = [createUniqueItem(), createUniqueItem()]
 		
-		sut.save(items)
+		sut.save(items) { _ in }
 		
 		XCTAssertEqual(store.receivedMessages, [.deleteCacheFeed])
 	}
@@ -77,7 +78,7 @@ class CacheFeedUseCaseTests: XCTestCase {
 		let (sut, store) = self.makeSUT()
 		let items = [createUniqueItem(), createUniqueItem()]
 		let deletionError = self.anyNSError()
-		sut.save(items)
+		sut.save(items) { _ in }
 		store.completeDeletion(with: deletionError)
 		
 		XCTAssertEqual(store.receivedMessages, [.deleteCacheFeed])
@@ -88,11 +89,28 @@ class CacheFeedUseCaseTests: XCTestCase {
 		let (sut, store) = self.makeSUT(currentDate: { timestamp })
 		let items = [createUniqueItem(), createUniqueItem()]
 
-		sut.save(items)
+		sut.save(items) { _ in }
 		store.completeDeletionSuccessfully()
 		
 		XCTAssertEqual(store.receivedMessages, [.deleteCacheFeed, .insert(items, timestamp)])
 	}
+	
+	func test_save_failsOnDeletionError() {
+		let (sut, store) = self.makeSUT()
+		let items = [createUniqueItem(), createUniqueItem()]
+		let deletionError = self.anyNSError()
+		var receivedError: Error?
+		let exp = expectation(description: "Wait for save to complete")
+		sut.save(items) { error in
+			receivedError = error
+			exp.fulfill()
+		}
+		
+		store.completeDeletion(with: deletionError)
+		wait(for: [exp], timeout: 1.0) 
+		XCTAssertEqual(deletionError, receivedError as? NSError)
+	}
+	
 	// MARK: - Helpers
 	
 	private func makeSUT(currentDate: @escaping (() -> Date) = Date.init, file: StaticString = #file, line: UInt = #line) -> (sut: LocalFeedLoader, store: FeedStore) {

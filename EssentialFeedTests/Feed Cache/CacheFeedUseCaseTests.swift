@@ -27,14 +27,18 @@ class LocalFeedLoader {
 }
 
 class FeedStore {
-	var deleteCacheFeedCallCount = 0
 	typealias DeletionCompletion = (NSError?) -> ()
 	private var deletionCompletions: [DeletionCompletion] = []
+	 
+	enum ReceivedMessage: Equatable {
+		case deleteCacheFeed
+		case insert([FeedItem], Date)
+	}
 	
-	var insertions = [(items: [FeedItem], timestamp: Date)]()
+	private(set) var receivedMessages = [ReceivedMessage]()
 
 	func deleteCachedFeed(completion: @escaping DeletionCompletion) {
-		self.deleteCacheFeedCallCount += 1
+		self.receivedMessages.append(.deleteCacheFeed)
 		deletionCompletions.append(completion)
 	}
 	 
@@ -47,17 +51,17 @@ class FeedStore {
 	}
 	
 	func insert(_ items: [FeedItem], timestamp: Date) {
-		self.insertions.append((items, timestamp))
-	}
+		self.receivedMessages.append(.insert(items, timestamp))
+ 	}
 }
 
 class CacheFeedUseCaseTests: XCTestCase {
 
-	func test_init_doesNotDeleteCacheUponCreation() {
+	func test_init_doesNotMessageStoreUponCreation() {
 		let store = FeedStore()
 		let _ = LocalFeedLoader(store: store, currentDate: Date.init)
 		
-		XCTAssertEqual(store.deleteCacheFeedCallCount, 0)
+		XCTAssertEqual(store.receivedMessages.count, 0)
 	}
 	
 	func test_save_requestCacheDeletion() {
@@ -66,7 +70,7 @@ class CacheFeedUseCaseTests: XCTestCase {
 		
 		sut.save(items)
 		
-		XCTAssertEqual(store.deleteCacheFeedCallCount, 1)
+		XCTAssertEqual(store.receivedMessages, [.deleteCacheFeed])
 	}
 	
 	func test_save_doesNotRequestCacheInsertionOnDeletionError() {
@@ -76,7 +80,7 @@ class CacheFeedUseCaseTests: XCTestCase {
 		sut.save(items)
 		store.completeDeletion(with: deletionError)
 		
-		XCTAssertEqual(store.insertions.count, 0)
+		XCTAssertEqual(store.receivedMessages, [.deleteCacheFeed])
 	}
 	
 	func test_save_requestsNewCacheInsertionWithTimestampsOnSuccessfulDeletion() {
@@ -87,9 +91,7 @@ class CacheFeedUseCaseTests: XCTestCase {
 		sut.save(items)
 		store.completeDeletionSuccessfully()
 		
-		XCTAssertEqual(store.insertions.count, 1)
-		XCTAssertEqual(store.insertions.first?.items, items)
-		XCTAssertEqual(store.insertions.first?.timestamp, timestamp)
+		XCTAssertEqual(store.receivedMessages, [.deleteCacheFeed, .insert(items, timestamp)])
 	}
 	// MARK: - Helpers
 	

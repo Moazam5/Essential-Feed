@@ -58,6 +58,10 @@ class FeedStore {
 		self.insertionCompletions[index](error)
 	}
 	
+	func completeInsertionSuccessfully(at index: Int = 0) {
+		self.insertionCompletions[index](nil)
+	}
+	
 	func insert(_ items: [FeedItem], timestamp: Date, completion: @escaping InsertionCompletion) {
 		self.insertionCompletions.append(completion)
 		self.receivedMessages.append(.insert(items, timestamp))
@@ -136,6 +140,21 @@ class CacheFeedUseCaseTests: XCTestCase {
 		XCTAssertEqual(insertionError, receivedError as? NSError)
 	}
 	
+	func test_save_succeedsOnSuccessfulCacheInsertions() {
+		let (sut, store) = self.makeSUT()
+		let items = [createUniqueItem(), createUniqueItem()]
+		let exp = expectation(description: "Wait for save to complete")
+		var receivedError: Error?
+		sut.save(items) { error in
+			receivedError = error
+			exp.fulfill()
+		}
+		
+		store.completeDeletionSuccessfully()
+		store.completeInsertionSuccessfully()
+		wait(for: [exp], timeout: 1.0)
+		XCTAssertEqual(nil, receivedError as? NSError)
+	}
 	// MARK: - Helpers
 	
 	private func makeSUT(currentDate: @escaping (() -> Date) = Date.init, file: StaticString = #file, line: UInt = #line) -> (sut: LocalFeedLoader, store: FeedStore) {

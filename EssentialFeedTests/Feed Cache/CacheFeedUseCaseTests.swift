@@ -75,10 +75,10 @@ class CacheFeedUseCaseTests: XCTestCase {
 	}
 	
 	func test_save_DoesNotDeliverDeletionErrorAfterSUTInstanceHasBeenDeallocated() {
-		var store = FeedStoreSpy()
+		let store = FeedStoreSpy()
 		var sut: LocalFeedLoader? = LocalFeedLoader(store: store, currentDate: Date.init)
 		
-		var receivedResults = [Error?]()
+		var receivedResults = [LocalFeedLoader.SaveResult]()
 		sut?.save([createUniqueItem()], completion: { error in
 			receivedResults.append(error)
 		})
@@ -89,10 +89,10 @@ class CacheFeedUseCaseTests: XCTestCase {
 	}
 	
 	func test_save_DoesNotDeliverInsertionErrorAfterSUTInstanceHasBeenDeallocated() {
-		var store = FeedStoreSpy()
+		let store = FeedStoreSpy()
 		var sut: LocalFeedLoader? = LocalFeedLoader(store: store, currentDate: Date.init)
 		
-		var receivedResults = [Error?]()
+		var receivedResults = [LocalFeedLoader.SaveResult]()
 		sut?.save([createUniqueItem()], completion: { error in
 			receivedResults.append(error)
 		})

@@ -25,13 +25,17 @@ class LocalFeedLoader {
 			if let cacheDeletionError = error {
 				completion(cacheDeletionError)
 			} else {
-				self.store.insert(items, timestamp: self.currentDate()) { [weak self] error in
-					guard let self = self else {
-						return
-					}
-					completion(error)
-				}
+				self.cache(items, with: completion)
 			}
+		}
+	}
+	
+	private func cache(_ items: [FeedItem], with completion: @escaping (Error?) -> ()) {
+		self.store.insert(items, timestamp: self.currentDate()) { [weak self] error in
+			guard let self = self else {
+				return
+			}
+			completion(error)
 		}
 	}
 }

@@ -109,51 +109,30 @@ class CacheFeedUseCaseTests: XCTestCase {
 	
 	func test_save_failsOnDeletionError() {
 		let (sut, store) = self.makeSUT()
-		let items = [createUniqueItem(), createUniqueItem()]
 		let deletionError = self.anyNSError()
-		var receivedError: Error?
-		let exp = expectation(description: "Wait for save to complete")
-		sut.save(items) { error in
-			receivedError = error
-			exp.fulfill()
-		}
 		
-		store.completeDeletion(with: deletionError)
-		wait(for: [exp], timeout: 1.0)
-		XCTAssertEqual(deletionError, receivedError as? NSError)
+		expect(sut, toCompleteWithError: deletionError) {
+			store.completeDeletion(with: deletionError)
+
+		}
 	}
 	
 	func test_save_failsOnInsertionError() {
 		let (sut, store) = self.makeSUT()
-		let items = [createUniqueItem(), createUniqueItem()]
 		let insertionError = self.anyNSError()
-		var receivedError: Error?
-		let exp = expectation(description: "Wait for save to complete")
-		sut.save(items) { error in
-			receivedError = error
-			exp.fulfill()
+		expect(sut, toCompleteWithError: insertionError) {
+			store.completeDeletionSuccessfully()
+			store.completeInsertion(with: insertionError)
 		}
-		
-		store.completeDeletionSuccessfully()
-		store.completeInsertion(with: insertionError)
-		wait(for: [exp], timeout: 1.0)
-		XCTAssertEqual(insertionError, receivedError as? NSError)
 	}
 	
 	func test_save_succeedsOnSuccessfulCacheInsertions() {
 		let (sut, store) = self.makeSUT()
-		let items = [createUniqueItem(), createUniqueItem()]
-		let exp = expectation(description: "Wait for save to complete")
-		var receivedError: Error?
-		sut.save(items) { error in
-			receivedError = error
-			exp.fulfill()
-		}
 		
-		store.completeDeletionSuccessfully()
-		store.completeInsertionSuccessfully()
-		wait(for: [exp], timeout: 1.0)
-		XCTAssertEqual(nil, receivedError as? NSError)
+		expect(sut, toCompleteWithError: nil) {
+			store.completeDeletionSuccessfully()
+			store.completeInsertionSuccessfully()
+		}
 	}
 	// MARK: - Helpers
 	
@@ -165,6 +144,20 @@ class CacheFeedUseCaseTests: XCTestCase {
 
 		return (sut, store)
 	}
+	
+	private func expect(_ sut: LocalFeedLoader, toCompleteWithError expectedError: NSError?, when action: () -> Void, file: StaticString = #file, line: UInt = #line) {
+		let exp = expectation(description: "Wait for save to complete")
+		var receivedError: Error?
+		sut.save([createUniqueItem()]) { error in
+			receivedError = error
+			exp.fulfill()
+		}
+		
+		action()
+		wait(for: [exp], timeout: 1.0)
+		XCTAssertEqual(expectedError, receivedError as? NSError, file: file, line: line)
+	}
+	
 	private func createUniqueItem() -> FeedItem {
 		return FeedItem(id: UUID(), description: "any", location: "any", imageURL: anyURL())
 	}

@@ -28,51 +28,18 @@ class LocalFeedLoader {
 	}
 }
 
-class FeedStore {
+protocol FeedStore {
 	typealias DeletionCompletion = (NSError?) -> ()
-	private var deletionCompletions: [DeletionCompletion] = []
-	 
 	typealias InsertionCompletion = (NSError?) -> Void
-	private var insertionCompletions: [(NSError?) -> Void] = []
-	enum ReceivedMessage: Equatable {
-		case deleteCacheFeed
-		case insert([FeedItem], Date)
-	}
 	
-	private(set) var receivedMessages = [ReceivedMessage]()
-
-	func deleteCachedFeed(completion: @escaping DeletionCompletion) {
-		self.receivedMessages.append(.deleteCacheFeed)
-		deletionCompletions.append(completion)
-	}
-	 
-	func completeDeletion(with error: NSError, at index: Int = 0) {
-		self.deletionCompletions[index](error)
-	}
-	
-	func completeDeletionSuccessfully(at index: Int = 0) {
-		self.deletionCompletions[index](nil)
-	}
-	
-	func completeInsertion(with error: NSError, at index: Int = 0) {
-		self.insertionCompletions[index](error)
-	}
-	
-	func completeInsertionSuccessfully(at index: Int = 0) {
-		self.insertionCompletions[index](nil)
-	}
-	
-	func insert(_ items: [FeedItem], timestamp: Date, completion: @escaping InsertionCompletion) {
-		self.insertionCompletions.append(completion)
-		self.receivedMessages.append(.insert(items, timestamp))
-	}
+	func deleteCachedFeed(completion: @escaping DeletionCompletion)
+	func insert(_ items: [FeedItem], timestamp: Date, completion: @escaping InsertionCompletion)
 }
 
 class CacheFeedUseCaseTests: XCTestCase {
-
+	
 	func test_init_doesNotMessageStoreUponCreation() {
-		let store = FeedStore()
-		let _ = LocalFeedLoader(store: store, currentDate: Date.init)
+		let (_, store) = self.makeSUT()
 		
 		XCTAssertEqual(store.receivedMessages.count, 0)
 	}
@@ -100,7 +67,7 @@ class CacheFeedUseCaseTests: XCTestCase {
 		let timestamp = Date()
 		let (sut, store) = self.makeSUT(currentDate: { timestamp })
 		let items = [createUniqueItem(), createUniqueItem()]
-
+		
 		sut.save(items) { _ in }
 		store.completeDeletionSuccessfully()
 		
@@ -113,7 +80,7 @@ class CacheFeedUseCaseTests: XCTestCase {
 		
 		expect(sut, toCompleteWithError: deletionError) {
 			store.completeDeletion(with: deletionError)
-
+			
 		}
 	}
 	
@@ -136,12 +103,12 @@ class CacheFeedUseCaseTests: XCTestCase {
 	}
 	// MARK: - Helpers
 	
-	private func makeSUT(currentDate: @escaping (() -> Date) = Date.init, file: StaticString = #file, line: UInt = #line) -> (sut: LocalFeedLoader, store: FeedStore) {
-		let store = FeedStore()
+	private func makeSUT(currentDate: @escaping (() -> Date) = Date.init, file: StaticString = #file, line: UInt = #line) -> (sut: LocalFeedLoader, store: FeedStoreSpy) {
+		let store = FeedStoreSpy()
 		let sut = LocalFeedLoader(store: store, currentDate: currentDate)
 		trackForMemoryLeaks(store, file: file, line: line)
 		trackForMemoryLeaks(sut, file: file, line: line)
-
+		
 		return (sut, store)
 	}
 	
@@ -168,5 +135,43 @@ class CacheFeedUseCaseTests: XCTestCase {
 	
 	private func anyNSError() -> NSError {
 		NSError(domain: "Any Error", code: 0)
+	}
+	
+	private class FeedStoreSpy: FeedStore {
+		private var deletionCompletions: [DeletionCompletion] = []
+		
+		private var insertionCompletions: [(NSError?) -> Void] = []
+		enum ReceivedMessage: Equatable {
+			case deleteCacheFeed
+			case insert([FeedItem], Date)
+		}
+		
+		private(set) var receivedMessages = [ReceivedMessage]()
+		
+		func deleteCachedFeed(completion: @escaping DeletionCompletion) {
+			self.receivedMessages.append(.deleteCacheFeed)
+			deletionCompletions.append(completion)
+		}
+		
+		func completeDeletion(with error: NSError, at index: Int = 0) {
+			self.deletionCompletions[index](error)
+		}
+		
+		func completeDeletionSuccessfully(at index: Int = 0) {
+			self.deletionCompletions[index](nil)
+		}
+		
+		func completeInsertion(with error: NSError, at index: Int = 0) {
+			self.insertionCompletions[index](error)
+		}
+		
+		func completeInsertionSuccessfully(at index: Int = 0) {
+			self.insertionCompletions[index](nil)
+		}
+		
+		func insert(_ items: [FeedItem], timestamp: Date, completion: @escaping InsertionCompletion) {
+			self.insertionCompletions.append(completion)
+			self.receivedMessages.append(.insert(items, timestamp))
+		}
 	}
 }

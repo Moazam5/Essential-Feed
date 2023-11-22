@@ -22,6 +22,7 @@
 		FF98B1F22AA8578F008F4E6C /* FeedItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF98B1F02AA8578F008F4E6C /* FeedItem.swift */; };
 		FF98B1F32AA8578F008F4E6C /* FeedLoader.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF98B1F12AA8578F008F4E6C /* FeedLoader.swift */; };
 		FF98B1F62AA8D2D0008F4E6C /* RemoteFeedLoader.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF98B1F52AA8D2D0008F4E6C /* RemoteFeedLoader.swift */; };
+		FFB34EF82B0E9A68003A325A /* LocalFeedLoader.swift in Sources */ = {isa = PBXBuildFile; fileRef = FFB34EF72B0E9A68003A325A /* LocalFeedLoader.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -58,6 +59,7 @@
 		FF98B1F02AA8578F008F4E6C /* FeedItem.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = FeedItem.swift; sourceTree = "<group>"; };
 		FF98B1F12AA8578F008F4E6C /* FeedLoader.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = FeedLoader.swift; sourceTree = "<group>"; };
 		FF98B1F52AA8D2D0008F4E6C /* RemoteFeedLoader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteFeedLoader.swift; sourceTree = "<group>"; };
+		FFB34EF72B0E9A68003A325A /* LocalFeedLoader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalFeedLoader.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -143,6 +145,7 @@
 		FF98B1D62AA8561D008F4E6C /* EssentialFeed */ = {
 			isa = PBXGroup;
 			children = (
+				FFB34EF62B0E9A54003A325A /* Feed Cache */,
 				FF98B1F42AA8D2B3008F4E6C /* Feed API */,
 				FF98B1F02AA8578F008F4E6C /* FeedItem.swift */,
 				FF98B1F12AA8578F008F4E6C /* FeedLoader.swift */,
@@ -171,6 +174,14 @@
 				FF64F0B72AE5FCBD00D85265 /* URLSessionHTTPClient.swift */,
 			);
 			path = "Feed API";
+			sourceTree = "<group>";
+		};
+		FFB34EF62B0E9A54003A325A /* Feed Cache */ = {
+			isa = PBXGroup;
+			children = (
+				FFB34EF72B0E9A68003A325A /* LocalFeedLoader.swift */,
+			);
+			path = "Feed Cache";
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -325,6 +336,7 @@
 				FF98B1F32AA8578F008F4E6C /* FeedLoader.swift in Sources */,
 				FF37D94D2ADB2B1E007B8FC7 /* FeedItemsMapper.swift in Sources */,
 				FF98B1F22AA8578F008F4E6C /* FeedItem.swift in Sources */,
+				FFB34EF82B0E9A68003A325A /* LocalFeedLoader.swift in Sources */,
 				FF98B1D92AA8561D008F4E6C /* EssentialFeed.docc in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

@@ -38,11 +38,3 @@ public final class LocalFeedLoader {
 		}
 	}
 }
-
-public protocol FeedStore {
-	typealias DeletionCompletion = (NSError?) -> ()
-	typealias InsertionCompletion = (NSError?) -> Void
-	
-	func deleteCachedFeed(completion: @escaping DeletionCompletion)
-	func insert(_ items: [FeedItem], timestamp: Date, completion: @escaping InsertionCompletion)
-}

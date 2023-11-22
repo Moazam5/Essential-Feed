@@ -23,6 +23,7 @@
 		FF98B1F32AA8578F008F4E6C /* FeedLoader.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF98B1F12AA8578F008F4E6C /* FeedLoader.swift */; };
 		FF98B1F62AA8D2D0008F4E6C /* RemoteFeedLoader.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF98B1F52AA8D2D0008F4E6C /* RemoteFeedLoader.swift */; };
 		FFB34EF82B0E9A68003A325A /* LocalFeedLoader.swift in Sources */ = {isa = PBXBuildFile; fileRef = FFB34EF72B0E9A68003A325A /* LocalFeedLoader.swift */; };
+		FFB34EFA2B0E9B27003A325A /* FeedStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = FFB34EF92B0E9B27003A325A /* FeedStore.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -60,6 +61,7 @@
 		FF98B1F12AA8578F008F4E6C /* FeedLoader.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = FeedLoader.swift; sourceTree = "<group>"; };
 		FF98B1F52AA8D2D0008F4E6C /* RemoteFeedLoader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteFeedLoader.swift; sourceTree = "<group>"; };
 		FFB34EF72B0E9A68003A325A /* LocalFeedLoader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalFeedLoader.swift; sourceTree = "<group>"; };
+		FFB34EF92B0E9B27003A325A /* FeedStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeedStore.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -180,6 +182,7 @@
 			isa = PBXGroup;
 			children = (
 				FFB34EF72B0E9A68003A325A /* LocalFeedLoader.swift */,
+				FFB34EF92B0E9B27003A325A /* FeedStore.swift */,
 			);
 			path = "Feed Cache";
 			sourceTree = "<group>";
@@ -330,6 +333,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				FFB34EFA2B0E9B27003A325A /* FeedStore.swift in Sources */,
 				FF64F0B82AE5FCBD00D85265 /* URLSessionHTTPClient.swift in Sources */,
 				FF98B1F62AA8D2D0008F4E6C /* RemoteFeedLoader.swift in Sources */,
 				FF37D94B2ADB2ABB007B8FC7 /* HTTPClient.swift in Sources */,

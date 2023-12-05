@@ -19,7 +19,7 @@ class CacheFeedUseCaseTests: XCTestCase {
 	func test_save_requestCacheDeletion() {
 		let (sut, store) = self.makeSUT()
 		
-		sut.save(self.uniqueItems().models  ) { _ in }
+		sut.save(self.uniqueImageFeed().models  ) { _ in }
 		
 		XCTAssertEqual(store.receivedMessages, [.deleteCacheFeed])
 	}
@@ -27,7 +27,7 @@ class CacheFeedUseCaseTests: XCTestCase {
 	func test_save_doesNotRequestCacheInsertionOnDeletionError() {
 		let (sut, store) = self.makeSUT()
 		let deletionError = self.anyNSError()
-		sut.save(self.uniqueItems().models) { _ in }
+		sut.save(self.uniqueImageFeed().models) { _ in }
 		store.completeDeletion(with: deletionError)
 		
 		XCTAssertEqual(store.receivedMessages, [.deleteCacheFeed])
@@ -36,12 +36,12 @@ class CacheFeedUseCaseTests: XCTestCase {
 	func test_save_requestsNewCacheInsertionWithTimestampsOnSuccessfulDeletion() {
 		let timestamp = Date()
 		let (sut, store) = self.makeSUT(currentDate: { timestamp })
-		let items = self.uniqueItems()
+		let feed = self.uniqueImageFeed()
 		
-		sut.save(items.models) { _ in }
+		sut.save(feed.models) { _ in }
 		store.completeDeletionSuccessfully()
 		
-		XCTAssertEqual(store.receivedMessages, [.deleteCacheFeed, .insert(items.local , timestamp)])
+		XCTAssertEqual(store.receivedMessages, [.deleteCacheFeed, .insert(feed.local , timestamp)])
 	}
 	
 	func test_save_failsOnDeletionError() {
@@ -77,7 +77,7 @@ class CacheFeedUseCaseTests: XCTestCase {
 		var sut: LocalFeedLoader? = LocalFeedLoader(store: store, currentDate: Date.init)
 		
 		var receivedResults = [LocalFeedLoader.SaveResult]()
-		sut?.save(self.uniqueItems().models, completion: { error in
+		sut?.save(self.uniqueImageFeed().models, completion: { error in
 			receivedResults.append(error)
 		})
 		sut = nil
@@ -91,7 +91,7 @@ class CacheFeedUseCaseTests: XCTestCase {
 		var sut: LocalFeedLoader? = LocalFeedLoader(store: store, currentDate: Date.init)
 		
 		var receivedResults = [LocalFeedLoader.SaveResult]()
-		sut?.save(self.uniqueItems().models, completion: { error in
+		sut?.save(self.uniqueImageFeed().models, completion: { error in
 			receivedResults.append(error)
 		})
 		store.completeDeletionSuccessfully()
@@ -114,7 +114,7 @@ class CacheFeedUseCaseTests: XCTestCase {
 	private func expect(_ sut: LocalFeedLoader, toCompleteWithError expectedError: NSError?, when action: () -> Void, file: StaticString = #file, line: UInt = #line) {
 		let exp = expectation(description: "Wait for save to complete")
 		var receivedError: Error?
-		sut.save(self.uniqueItems().models) { error in
+		sut.save(self.uniqueImageFeed().models) { error in
 			receivedError = error
 			exp.fulfill()
 		}
@@ -124,13 +124,13 @@ class CacheFeedUseCaseTests: XCTestCase {
 		XCTAssertEqual(expectedError, receivedError as? NSError, file: file, line: line)
 	}
 	
-	private func createUniqueItem() -> FeedItem {
-		return FeedItem(id: UUID(), description: "any", location: "any", imageURL: anyURL())
+	private func uniqueImage() -> FeedImage {
+		return FeedImage(id: UUID(), description: "any", location: "any", url: anyURL())
 	}
 	
-	private func uniqueItems() -> (models: [FeedItem], local: [LocalFeedItem]) {
-		let items = [createUniqueItem(), createUniqueItem()]
-		let localItems = items.map { LocalFeedItem(id: $0.id, description: $0.description, location: $0.location, imageURL: $0.imageURL) }
+	private func uniqueImageFeed() -> (models: [FeedImage], local: [LocalFeedImage]) {
+		let items = [uniqueImage(), uniqueImage()]
+		let localItems = items.map { LocalFeedImage(id: $0.id, description: $0.description, location: $0.location, url: $0.url) }
 		return (items, localItems)
 	}
 	
@@ -148,7 +148,7 @@ class CacheFeedUseCaseTests: XCTestCase {
 		private var insertionCompletions: [(NSError?) -> Void] = []
 		enum ReceivedMessage: Equatable {
 			case deleteCacheFeed
-			case insert([LocalFeedItem], Date)
+			case insert([LocalFeedImage], Date)
 		}
 		
 		private(set) var receivedMessages = [ReceivedMessage]()
@@ -174,7 +174,7 @@ class CacheFeedUseCaseTests: XCTestCase {
 			self.insertionCompletions[index](nil)
 		}
 		
-		func insert(_ items: [LocalFeedItem ], timestamp: Date, completion: @escaping InsertionCompletion) {
+		func insert(_ items: [LocalFeedImage ], timestamp: Date, completion: @escaping InsertionCompletion) {
 			self.insertionCompletions.append(completion)
 			self.receivedMessages.append(.insert(items, timestamp))
 		}

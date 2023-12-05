@@ -12,22 +12,22 @@ final class EssentialFeedAPIEndToEndTests: XCTestCase {
 	
 	func test_endToEndTestServerGETFeedResult_matchesFixedTestAccountData() {
 		switch self.getFeedResult() {
-			case let .success(items):
-				XCTAssertEqual(items.count, 8, "Expected 8 items in the test account feed")
-				XCTAssertEqual(items[0], self.item(at: 0))
-				XCTAssertEqual(items[1], self.item(at: 1))
-				XCTAssertEqual(items[2], self.item(at: 2))
-				XCTAssertEqual(items[3], self.item(at: 3))
-				XCTAssertEqual(items[4], self.item(at: 4))
-				XCTAssertEqual(items[5], self.item(at: 5))
-				XCTAssertEqual(items[6], self.item(at: 6))
-				XCTAssertEqual(items[7], self.item(at: 7))
+			case let .success(itemFeed):
+				XCTAssertEqual(itemFeed.count, 8, "Expected 8 item feed items in the test account feed")
+				XCTAssertEqual(itemFeed[0], self.expectedImage(at: 0))
+				XCTAssertEqual(itemFeed[1], self.expectedImage(at: 1))
+				XCTAssertEqual(itemFeed[2], self.expectedImage(at: 2))
+				XCTAssertEqual(itemFeed[3], self.expectedImage(at: 3))
+				XCTAssertEqual(itemFeed[4], self.expectedImage(at: 4))
+				XCTAssertEqual(itemFeed[5], self.expectedImage(at: 5))
+				XCTAssertEqual(itemFeed[6], self.expectedImage(at: 6))
+				XCTAssertEqual(itemFeed[7], self.expectedImage(at: 7))
 				
 			case let .failure(error):
-				XCTFail("Expected successful feed result, got \(error) instead.")
+				XCTFail("Expected successful image feed result, got \(error) instead.")
 				
 			default:
-				XCTFail("Expected successful feed result, got no result instead.")
+				XCTFail("Expected successful image feed result, got no result instead.")
 		}
 	}
 	
@@ -50,11 +50,11 @@ final class EssentialFeedAPIEndToEndTests: XCTestCase {
 		wait(for: [exp], timeout: 5.0)
 		return receivedResult
 	}
-	private func item(at index: Int) -> FeedItem {
-		return FeedItem(id: uuid(at: index),
+	private func expectedImage(at index: Int) -> FeedImage {
+		return FeedImage(id: uuid(at: index),
 						description: description(at: index),
 						location: location(at: index),
-						imageURL: imageURL(at: index))
+						url: imageURL(at: index))
 	}
 	
 	private func  uuid(at index: Int) -> UUID {

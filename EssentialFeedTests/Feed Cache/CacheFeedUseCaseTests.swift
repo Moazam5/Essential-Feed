@@ -50,7 +50,6 @@ class CacheFeedUseCaseTests: XCTestCase {
 		
 		expect(sut, toCompleteWithError: deletionError) {
 			store.completeDeletion(with: deletionError)
-			
 		}
 	}
 	

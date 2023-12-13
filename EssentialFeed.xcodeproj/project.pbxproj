@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		FF37B2592B2A6CAD004C3C43 /* LoadFeedFromCacheUseCaseTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF37B2582B2A6CAD004C3C43 /* LoadFeedFromCacheUseCaseTests.swift */; };
 		FF37D94B2ADB2ABB007B8FC7 /* HTTPClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF37D94A2ADB2ABB007B8FC7 /* HTTPClient.swift */; };
 		FF37D94D2ADB2B1E007B8FC7 /* FeedItemsMapper.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF37D94C2ADB2B1E007B8FC7 /* FeedItemsMapper.swift */; };
 		FF41A6FB2AFF22AF00F97169 /* EssentialFeedAPIEndToEndTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF41A6FA2AFF22AF00F97169 /* EssentialFeedAPIEndToEndTests.swift */; };
@@ -46,6 +47,7 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		FF37B2582B2A6CAD004C3C43 /* LoadFeedFromCacheUseCaseTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoadFeedFromCacheUseCaseTests.swift; sourceTree = "<group>"; };
 		FF37D94A2ADB2ABB007B8FC7 /* HTTPClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HTTPClient.swift; sourceTree = "<group>"; };
 		FF37D94C2ADB2B1E007B8FC7 /* FeedItemsMapper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeedItemsMapper.swift; sourceTree = "<group>"; };
 		FF41A6F32AFF1F6A00F97169 /* EssentialFeed.xctestplan */ = {isa = PBXFileReference; lastKnownFileType = text; name = EssentialFeed.xctestplan; path = EssentialFeedTests/EssentialFeed.xctestplan; sourceTree = SOURCE_ROOT; };
@@ -116,6 +118,7 @@
 			isa = PBXGroup;
 			children = (
 				FF41A70A2B05634A00F97169 /* CacheFeedUseCaseTests.swift */,
+				FF37B2582B2A6CAD004C3C43 /* LoadFeedFromCacheUseCaseTests.swift */,
 			);
 			path = "Feed Cache";
 			sourceTree = "<group>";
@@ -360,6 +363,7 @@
 				FF98B1EF2AA85765008F4E6C /* LoadFeedFromRemoteUseCaseTests.swift in Sources */,
 				FF71185D2AE0CEBC00166796 /* URLSessionHTTPClientTests.swift in Sources */,
 				FF41A70B2B05634A00F97169 /* CacheFeedUseCaseTests.swift in Sources */,
+				FF37B2592B2A6CAD004C3C43 /* LoadFeedFromCacheUseCaseTests.swift in Sources */,
 				FF64F0B62AE46BBA00D85265 /* XCTTestCase+MemoryLeakTracking.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

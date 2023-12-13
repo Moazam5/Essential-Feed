@@ -26,42 +26,4 @@ class LoadFeedFromCacheUseCaseTests: XCTestCase {
 		
 		return (sut, store)
 	}
-	
-	private class FeedStoreSpy: FeedStore {
-		private var deletionCompletions: [DeletionCompletion] = []
-		
-		private var insertionCompletions: [(NSError?) -> Void] = []
-		enum ReceivedMessage: Equatable {
-			case deleteCacheFeed
-			case insert([LocalFeedImage], Date)
-		}
-		
-		private(set) var receivedMessages = [ReceivedMessage]()
-		
-		func deleteCachedFeed(completion: @escaping DeletionCompletion) {
-			self.receivedMessages.append(.deleteCacheFeed)
-			deletionCompletions.append(completion)
-		}
-		
-		func completeDeletion(with error: NSError, at index: Int = 0) {
-			self.deletionCompletions[index](error)
-		}
-		
-		func completeDeletionSuccessfully(at index: Int = 0) {
-			self.deletionCompletions[index](nil)
-		}
-		
-		func completeInsertion(with error: NSError, at index: Int = 0) {
-			self.insertionCompletions[index](error)
-		}
-		
-		func completeInsertionSuccessfully(at index: Int = 0) {
-			self.insertionCompletions[index](nil)
-		}
-		
-		func insert(_ items: [LocalFeedImage ], timestamp: Date, completion: @escaping InsertionCompletion) {
-			self.insertionCompletions.append(completion)
-			self.receivedMessages.append(.insert(items, timestamp))
-		}
-	}
 }

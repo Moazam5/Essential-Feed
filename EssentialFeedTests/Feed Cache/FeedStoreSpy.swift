@@ -8,10 +8,11 @@
 import Foundation
 import EssentialFeed
 
-class FeedStoreSpy: FeedStore {
+class FeedStoreSpy {
 	private var deletionCompletions: [DeletionCompletion] = []
-	
 	private var insertionCompletions: [(NSError?) -> Void] = []
+	private var retrievalCompletions: [(NSError?) -> Void] = []
+
 	enum ReceivedMessage: Equatable {
 		case deleteCacheFeed
 		case insert([LocalFeedImage], Date)
@@ -19,11 +20,6 @@ class FeedStoreSpy: FeedStore {
 	}
 	
 	private(set) var receivedMessages = [ReceivedMessage]()
-	
-	func deleteCachedFeed(completion: @escaping DeletionCompletion) {
-		self.receivedMessages.append(.deleteCacheFeed)
-		deletionCompletions.append(completion)
-	}
 	
 	func completeDeletion(with error: NSError, at index: Int = 0) {
 		self.deletionCompletions[index](error)
@@ -41,12 +37,24 @@ class FeedStoreSpy: FeedStore {
 		self.insertionCompletions[index](nil)
 	}
 	
+	func completeRetrieval(with error: NSError, at index: Int = 0) {
+		self.retrievalCompletions[index](error)
+	}
+}
+
+extension FeedStoreSpy: FeedStore {
+	func deleteCachedFeed(completion: @escaping DeletionCompletion) {
+		self.receivedMessages.append(.deleteCacheFeed)
+		deletionCompletions.append(completion)
+	}
+	
 	func insert(_ items: [LocalFeedImage ], timestamp: Date, completion: @escaping InsertionCompletion) {
 		self.insertionCompletions.append(completion)
 		self.receivedMessages.append(.insert(items, timestamp))
 	}
 	
-	func retrieve() {
+	func retrieve(completion: @escaping RetrievalCompletion) {
+		self.retrievalCompletions.append(completion)
 		self.receivedMessages.append(.retrieve)
 	}
 }

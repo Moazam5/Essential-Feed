@@ -15,6 +15,7 @@ class FeedStoreSpy: FeedStore {
 	enum ReceivedMessage: Equatable {
 		case deleteCacheFeed
 		case insert([LocalFeedImage], Date)
+		case retrieve
 	}
 	
 	private(set) var receivedMessages = [ReceivedMessage]()
@@ -43,5 +44,9 @@ class FeedStoreSpy: FeedStore {
 	func insert(_ items: [LocalFeedImage ], timestamp: Date, completion: @escaping InsertionCompletion) {
 		self.insertionCompletions.append(completion)
 		self.receivedMessages.append(.insert(items, timestamp))
+	}
+	
+	func retrieve() {
+		self.receivedMessages.append(.retrieve)
 	}
 }

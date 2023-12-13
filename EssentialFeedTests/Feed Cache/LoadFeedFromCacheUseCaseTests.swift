@@ -11,11 +11,15 @@ import EssentialFeed
 class LoadFeedFromCacheUseCaseTests: XCTestCase {
 	
 	func test_init_doesNotMessageStoreUponCreation() {
-		
 		let (_, store) = self.makeSUT()
 		XCTAssertEqual(store.receivedMessages, [])
 	}
 	
+	func test_load_requestsCacheRetrieval() {
+		let (sut, store) = self.makeSUT()
+		sut.load()
+		XCTAssertEqual(store.receivedMessages, [.retrieve])
+	}
 	// MARK: - Helpers
 	
 	private func makeSUT(currentDate: @escaping (() -> Date) = Date.init, file: StaticString = #file, line: UInt = #line) -> (sut: LocalFeedLoader, store: FeedStoreSpy) {

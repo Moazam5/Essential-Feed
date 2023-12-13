@@ -31,6 +31,10 @@ public final class LocalFeedLoader {
 		}
 	}
 	
+	public func load() {
+		self.store.retrieve()
+	}
+	
 	private func cache(_ feed: [FeedImage], with completion: @escaping (SaveResult) -> ()) {
 		self.store.insert(feed.toLocal(), timestamp: self.currentDate()) { [weak self] error in
 			guard let self = self else {

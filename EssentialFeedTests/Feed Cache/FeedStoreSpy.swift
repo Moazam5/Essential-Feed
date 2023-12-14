@@ -40,6 +40,10 @@ class FeedStoreSpy {
 	func completeRetrieval(with error: NSError, at index: Int = 0) {
 		self.retrievalCompletions[index](error)
 	}
+	
+	func completeRetrievalWithEmptyCache(at index: Int = 0) {
+		self.retrievalCompletions[index](nil)
+	}
 }
 
 extension FeedStoreSpy: FeedStore {

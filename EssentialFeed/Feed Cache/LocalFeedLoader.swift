@@ -59,10 +59,9 @@ extension LocalFeedLoader {
 	}
 }
 
-// MARK: - Load
+// MARK: - FeedLoader Conformance
 
-extension LocalFeedLoader {
-	
+extension LocalFeedLoader: FeedLoader {
 	public func load(completion: @escaping (LoadResult) -> Void) {
 		self.store.retrieve { [weak self] result in
 			guard let self = self else {

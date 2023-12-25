@@ -70,6 +70,16 @@ class LoadFeedFromCacheUseCaseTests: XCTestCase {
 		}
 	}
 	
+	func test_load_deletesCacheOnRetrievalError() {
+		let (sut, store) = self.makeSUT()
+		
+		sut.load(completion: {_ in })
+		
+		store.completeRetrieval(with: self.anyNSError())
+		
+		XCTAssertEqual(store.receivedMessages, [.retrieve, .deleteCacheFeed])
+	}
+	
 	// MARK: - Helpers
 	
 	private func makeSUT(currentDate: @escaping (() -> Date) = Date.init, file: StaticString = #file, line: UInt = #line) -> (sut: LocalFeedLoader, store: FeedStoreSpy) {

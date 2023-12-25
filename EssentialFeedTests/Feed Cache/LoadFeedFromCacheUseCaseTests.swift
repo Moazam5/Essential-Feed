@@ -131,7 +131,7 @@ class LoadFeedFromCacheUseCaseTests: XCTestCase {
 		sut?.load { receivedResults.append($0) }
 		sut = nil
 		store.completeRetrievalWithEmptyCache()
-		XCTAssertEqual(store.receivedMessages, [])
+		XCTAssertTrue(receivedResults.isEmpty)
 	}
 	
 	// MARK: - Helpers

@@ -48,6 +48,17 @@ class LoadFeedFromCacheUseCaseTests: XCTestCase {
 		}
 	}
 	
+	func test_load_deliversNoImagesOnSevenDayOldCache() {
+		let feed = self.uniqueImageFeed()
+		let fixedCurrentDate = Date()
+		let lessThanSevenDayOldTimestamp = fixedCurrentDate.adding(days: -7)
+		let (sut, store) = self.makeSUT { fixedCurrentDate }
+
+		expect(sut, toCompleteWith: .success([])) {
+			store.completeRetrieval(with: feed.local, timestamp: lessThanSevenDayOldTimestamp)
+		}
+	}
+	
 	// MARK: - Helpers
 	
 	private func makeSUT(currentDate: @escaping (() -> Date) = Date.init, file: StaticString = #file, line: UInt = #line) -> (sut: LocalFeedLoader, store: FeedStoreSpy) {

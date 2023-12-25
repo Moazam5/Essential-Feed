@@ -33,38 +33,38 @@ class ValidateFeedCacheUseCaseTests: XCTestCase {
 		XCTAssertEqual(store.receivedMessages, [.retrieve])
 	}
 	
-	func test_validateCache_doesNotDeleteCacheOnLessThanSevenDaysOldCache() {
+	func test_validateCache_doesNotDeleteCacheOnNonExpiredCache() {
 		let (sut, store) = self.makeSUT()
 		let feed = uniqueImageFeed()
 		let fixedCurrentDate = Date()
-		let lessThanSevenDayOldTimestamp = fixedCurrentDate.adding(days: -7).adding(seconds: 1)
-		
+		let nonExpiredTimestamp = fixedCurrentDate.minusFeedCacheMaxAge().adding(seconds: 1)
+
 		sut.load(completion: { _ in })
-		store.completeRetrieval(with: feed.local, timestamp: lessThanSevenDayOldTimestamp)
+		store.completeRetrieval(with: feed.local, timestamp: nonExpiredTimestamp)
 		
 		XCTAssertEqual(store.receivedMessages, [.retrieve])
 	}
 	
-	func test_validateCache_deletesSevenDaysOldCache() {
+	func test_validateCache_deletesCacheOnExpiration() {
 		let (sut, store) = self.makeSUT()
 		let feed = uniqueImageFeed()
 		let fixedCurrentDate = Date()
-		let lessThanSevenDayOldTimestamp = fixedCurrentDate.adding(days: -7)
-		
+		let expirationTimestamp = fixedCurrentDate.minusFeedCacheMaxAge()
+
 		sut.validateCache()
-		store.completeRetrieval(with: feed.local, timestamp: lessThanSevenDayOldTimestamp)
+		store.completeRetrieval(with: feed.local, timestamp: expirationTimestamp)
 		
 		XCTAssertEqual(store.receivedMessages, [.retrieve, .deleteCacheFeed])
 	}
 	
-	func test_validateCache_deletesMoreThanSevenDaysOldCache() {
+	func test_validateCache_deletesExpiredCache() {
 		let (sut, store) = self.makeSUT()
 		let feed = uniqueImageFeed()
 		let fixedCurrentDate = Date()
-		let lessThanSevenDayOldTimestamp = fixedCurrentDate.adding(days: -7).adding(seconds: -1)
-		
+		let expiredTimestamp = fixedCurrentDate.minusFeedCacheMaxAge().adding(seconds: -1)
+
 		sut.validateCache()
-		store.completeRetrieval(with: feed.local, timestamp: lessThanSevenDayOldTimestamp)
+		store.completeRetrieval(with: feed.local, timestamp: expiredTimestamp)
 		
 		XCTAssertEqual(store.receivedMessages, [.retrieve, .deleteCacheFeed])
 	}

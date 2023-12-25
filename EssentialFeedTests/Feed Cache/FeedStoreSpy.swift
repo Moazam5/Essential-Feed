@@ -11,7 +11,7 @@ import EssentialFeed
 class FeedStoreSpy {
 	private var deletionCompletions: [DeletionCompletion] = []
 	private var insertionCompletions: [(NSError?) -> Void] = []
-	private var retrievalCompletions: [(NSError?) -> Void] = []
+	private var retrievalCompletions: [(RetrievedCachedFeedResult) -> Void] = []
 
 	enum ReceivedMessage: Equatable {
 		case deleteCacheFeed
@@ -38,13 +38,19 @@ class FeedStoreSpy {
 	}
 	
 	func completeRetrieval(with error: NSError, at index: Int = 0) {
-		self.retrievalCompletions[index](error)
+		self.retrievalCompletions[index](.failure(error))
 	}
 	
 	func completeRetrievalWithEmptyCache(at index: Int = 0) {
-		self.retrievalCompletions[index](nil)
+		self.retrievalCompletions[index](.empty)
+	}
+	
+	func completeRetrieval(with feed: [LocalFeedImage], timestamp: Date, at index: Int = 0) {
+		self.retrievalCompletions[index](.found(feed: feed, timestamp: timestamp))
 	}
 }
+
+// MARK: - Feed Store Conformance
 
 extension FeedStoreSpy: FeedStore {
 	func deleteCachedFeed(completion: @escaping DeletionCompletion) {

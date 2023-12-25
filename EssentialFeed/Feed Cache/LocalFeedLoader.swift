@@ -11,7 +11,7 @@ public final class LocalFeedLoader {
 	private let store: FeedStore
 	private let currentDate: (() -> Date)
 	private let calendar = Calendar(identifier: .gregorian)
-
+	
 	public typealias SaveResult = Error?
 	public typealias LoadResult = LoadFeedResult
 	
@@ -20,6 +20,22 @@ public final class LocalFeedLoader {
 		self.currentDate = currentDate
 	}
 	
+	private var maxCacheInDays: Int {
+		return 7
+	}
+	
+	private func validate(_ timestamp: Date) -> Bool {
+		guard let maxCacheAge = calendar.date(byAdding: .day, value: self.maxCacheInDays, to: timestamp) else {
+			return false
+		}
+		
+		return currentDate() < maxCacheAge
+	}
+}
+
+// MARK: - Save
+
+extension LocalFeedLoader {
 	public func save(_ feed: [FeedImage], completion: @escaping (SaveResult) -> Void) {
 		self.store.deleteCachedFeed { [weak self] error in
 			guard let self = self else {
@@ -32,6 +48,20 @@ public final class LocalFeedLoader {
 			}
 		}
 	}
+	
+	private func cache(_ feed: [FeedImage], with completion: @escaping (SaveResult) -> ()) {
+		self.store.insert(feed.toLocal(), timestamp: self.currentDate()) { [weak self] error in
+			guard let self = self else {
+				return
+			}
+			completion(error)
+		}
+	}
+}
+
+// MARK: - Load
+
+extension LocalFeedLoader {
 	
 	public func load(completion: @escaping (LoadResult) -> Void) {
 		self.store.retrieve { [weak self] result in
@@ -49,7 +79,11 @@ public final class LocalFeedLoader {
 			}
 		}
 	}
-	
+}
+
+// MARK: - Validate
+
+extension LocalFeedLoader {
 	public func validateCache() {
 		self.store.retrieve { [weak self] result in
 			guard let self = self else {
@@ -64,27 +98,6 @@ public final class LocalFeedLoader {
 			}
 		}
 		
-	}
-
-	private var maxCacheInDays: Int {
-		return 7
-	}
-	
-	private func validate(_ timestamp: Date) -> Bool {
-		guard let maxCacheAge = calendar.date(byAdding: .day, value: self.maxCacheInDays, to: timestamp) else {
-			return false
-		}
-		
-		return currentDate() < maxCacheAge
-	}
-	
-	private func cache(_ feed: [FeedImage], with completion: @escaping (SaveResult) -> ()) {
-		self.store.insert(feed.toLocal(), timestamp: self.currentDate()) { [weak self] error in
-			guard let self = self else {
-				return
-			}
-			completion(error)
-		}
 	}
 }
 

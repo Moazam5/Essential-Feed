@@ -19,15 +19,15 @@ class CacheFeedUseCaseTests: XCTestCase {
 	func test_save_requestCacheDeletion() {
 		let (sut, store) = self.makeSUT()
 		
-		sut.save(self.uniqueImageFeed().models  ) { _ in }
+		sut.save(uniqueImageFeed().models  ) { _ in }
 		
 		XCTAssertEqual(store.receivedMessages, [.deleteCacheFeed])
 	}
 	
 	func test_save_doesNotRequestCacheInsertionOnDeletionError() {
 		let (sut, store) = self.makeSUT()
-		let deletionError = self.anyNSError()
-		sut.save(self.uniqueImageFeed().models) { _ in }
+		let deletionError = anyNSError()
+		sut.save(uniqueImageFeed().models) { _ in }
 		store.completeDeletion(with: deletionError)
 		
 		XCTAssertEqual(store.receivedMessages, [.deleteCacheFeed])
@@ -36,7 +36,7 @@ class CacheFeedUseCaseTests: XCTestCase {
 	func test_save_requestsNewCacheInsertionWithTimestampsOnSuccessfulDeletion() {
 		let timestamp = Date()
 		let (sut, store) = self.makeSUT(currentDate: { timestamp })
-		let feed = self.uniqueImageFeed()
+		let feed = uniqueImageFeed()
 		
 		sut.save(feed.models) { _ in }
 		store.completeDeletionSuccessfully()
@@ -46,7 +46,7 @@ class CacheFeedUseCaseTests: XCTestCase {
 	
 	func test_save_failsOnDeletionError() {
 		let (sut, store) = self.makeSUT()
-		let deletionError = self.anyNSError()
+		let deletionError = anyNSError()
 		
 		expect(sut, toCompleteWithError: deletionError) {
 			store.completeDeletion(with: deletionError)
@@ -55,7 +55,7 @@ class CacheFeedUseCaseTests: XCTestCase {
 	
 	func test_save_failsOnInsertionError() {
 		let (sut, store) = self.makeSUT()
-		let insertionError = self.anyNSError()
+		let insertionError = anyNSError()
 		expect(sut, toCompleteWithError: insertionError) {
 			store.completeDeletionSuccessfully()
 			store.completeInsertion(with: insertionError)
@@ -76,7 +76,7 @@ class CacheFeedUseCaseTests: XCTestCase {
 		var sut: LocalFeedLoader? = LocalFeedLoader(store: store, currentDate: Date.init)
 		
 		var receivedResults = [LocalFeedLoader.SaveResult]()
-		sut?.save(self.uniqueImageFeed().models, completion: { error in
+		sut?.save(uniqueImageFeed().models, completion: { error in
 			receivedResults.append(error)
 		})
 		sut = nil
@@ -90,7 +90,7 @@ class CacheFeedUseCaseTests: XCTestCase {
 		var sut: LocalFeedLoader? = LocalFeedLoader(store: store, currentDate: Date.init)
 		
 		var receivedResults = [LocalFeedLoader.SaveResult]()
-		sut?.save(self.uniqueImageFeed().models, completion: { error in
+		sut?.save(uniqueImageFeed().models, completion: { error in
 			receivedResults.append(error)
 		})
 		store.completeDeletionSuccessfully()
@@ -113,7 +113,7 @@ class CacheFeedUseCaseTests: XCTestCase {
 	private func expect(_ sut: LocalFeedLoader, toCompleteWithError expectedError: NSError?, when action: () -> Void, file: StaticString = #file, line: UInt = #line) {
 		let exp = expectation(description: "Wait for save to complete")
 		var receivedError: Error?
-		sut.save(self.uniqueImageFeed().models) { error in
+		sut.save(uniqueImageFeed().models) { error in
 			receivedError = error
 			exp.fulfill()
 		}
@@ -121,23 +121,5 @@ class CacheFeedUseCaseTests: XCTestCase {
 		action()
 		wait(for: [exp], timeout: 1.0)
 		XCTAssertEqual(expectedError, receivedError as? NSError, file: file, line: line)
-	}
-	
-	private func uniqueImage() -> FeedImage {
-		return FeedImage(id: UUID(), description: "any", location: "any", url: anyURL())
-	}
-	
-	private func uniqueImageFeed() -> (models: [FeedImage], local: [LocalFeedImage]) {
-		let items = [uniqueImage(), uniqueImage()]
-		let localItems = items.map { LocalFeedImage(id: $0.id, description: $0.description, location: $0.location, url: $0.url) }
-		return (items, localItems)
-	}
-	
-	private func anyURL() -> URL {
-		return URL(string: "https://any-url.com")!
-	}
-	
-	private func anyNSError() -> NSError {
-		NSError(domain: "Any Error", code: 0)
 	}
 }

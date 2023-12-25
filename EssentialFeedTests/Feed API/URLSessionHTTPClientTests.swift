@@ -23,7 +23,7 @@ import EssentialFeed
 	 
 	 func test_getFromURL_performsGETRequestWithURL() {
 		 // Arrange
-		 let url = self.anyURL()
+		 let url = anyURL()
 		 var receivedRequests = [URLRequest]()
 		 
 		 // Act
@@ -133,10 +133,6 @@ import EssentialFeed
 		 return receivedResult
 	 }
 	 
-	 private func anyURL() -> URL {
-		 return URL(string: "https://any-url.com")!
-	 }
-	 
 	 private func anyData() -> Data {
 		 return Data("Any Data".utf8)
 	 }
@@ -146,11 +142,11 @@ import EssentialFeed
 	 }
 	 
 	 private func anyHTTPURLResponse() -> HTTPURLResponse {
-		return  HTTPURLResponse(url: self.anyURL(), statusCode: 200, httpVersion: nil, headerFields: nil)!
+		return  HTTPURLResponse(url: anyURL(), statusCode: 200, httpVersion: nil, headerFields: nil)!
 	 }
 	 
 	 private func nonHTTPURLResponse() -> URLResponse {
-		 URLResponse(url: self.anyURL(), mimeType: nil, expectedContentLength: 0, textEncodingName: nil)
+		 URLResponse(url: anyURL(), mimeType: nil, expectedContentLength: 0, textEncodingName: nil)
 	 }
 	 
 	 private class URLProtocolStub: URLProtocol {

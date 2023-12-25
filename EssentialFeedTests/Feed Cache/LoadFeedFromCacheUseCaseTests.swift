@@ -23,7 +23,7 @@ class LoadFeedFromCacheUseCaseTests: XCTestCase {
 	
 	func test_load_failsOnRetrievalError() {
 		let (sut, store) = self.makeSUT()
-		var retrievalError = self.anyNSError()
+		var retrievalError = anyNSError()
 		
 		expect(sut, toCompleteWith: .failure(retrievalError)) {
 			store.completeRetrieval(with: retrievalError)
@@ -38,7 +38,7 @@ class LoadFeedFromCacheUseCaseTests: XCTestCase {
 	}
 	
 	func test_load_deliversCachedImagesOnLessThanSevenDayOldCache() {
-		let feed = self.uniqueImageFeed()
+		let feed = uniqueImageFeed()
 		let fixedCurrentDate = Date()
 		let lessThanSevenDayOldTimestamp = fixedCurrentDate.adding(days: -7).adding(seconds: 1)
 		let (sut, store) = self.makeSUT { fixedCurrentDate }
@@ -49,7 +49,7 @@ class LoadFeedFromCacheUseCaseTests: XCTestCase {
 	}
 	
 	func test_load_deliversNoImagesOnSevenDayOldCache() {
-		let feed = self.uniqueImageFeed()
+		let feed = uniqueImageFeed()
 		let fixedCurrentDate = Date()
 		let lessThanSevenDayOldTimestamp = fixedCurrentDate.adding(days: -7)
 		let (sut, store) = self.makeSUT { fixedCurrentDate }
@@ -60,7 +60,7 @@ class LoadFeedFromCacheUseCaseTests: XCTestCase {
 	}
 	
 	func test_load_deliversNoImagesOnMoreThanSevenDayOldCache() {
-		let feed = self.uniqueImageFeed()
+		let feed = uniqueImageFeed()
 		let fixedCurrentDate = Date()
 		let lessThanSevenDayOldTimestamp = fixedCurrentDate.adding(days: -7).adding(seconds: -1)
 		let (sut, store) = self.makeSUT { fixedCurrentDate }
@@ -74,7 +74,7 @@ class LoadFeedFromCacheUseCaseTests: XCTestCase {
 		let (sut, store) = self.makeSUT()
 		
 		sut.load(completion: { _ in })
-		store.completeRetrieval(with: self.anyNSError())
+		store.completeRetrieval(with: anyNSError())
 		
 		XCTAssertEqual(store.receivedMessages, [.retrieve])
 	}
@@ -90,7 +90,7 @@ class LoadFeedFromCacheUseCaseTests: XCTestCase {
 	
 	func test_load_hasNoSideEffectsOnLessThanSevenDaysOldCache() {
 		let (sut, store) = self.makeSUT()
-		let feed = self.uniqueImageFeed()
+		let feed = uniqueImageFeed()
 		let fixedCurrentDate = Date()
 		let lessThanSevenDayOldTimestamp = fixedCurrentDate.adding(days: -7).adding(seconds: 1)
 		
@@ -102,7 +102,7 @@ class LoadFeedFromCacheUseCaseTests: XCTestCase {
 	
 	func test_load_deletesCacheOnSevenDaysOldCache() {
 		let (sut, store) = self.makeSUT()
-		let feed = self.uniqueImageFeed()
+		let feed = uniqueImageFeed()
 		let fixedCurrentDate = Date()
 		let lessThanSevenDayOldTimestamp = fixedCurrentDate.adding(days: -7)
 		
@@ -114,7 +114,7 @@ class LoadFeedFromCacheUseCaseTests: XCTestCase {
 	
 	func test_load_deletesCacheOnMoreThanSevenDaysOldCache() {
 		let (sut, store) = self.makeSUT()
-		let feed = self.uniqueImageFeed()
+		let feed = uniqueImageFeed()
 		let fixedCurrentDate = Date()
 		let lessThanSevenDayOldTimestamp = fixedCurrentDate.adding(days: -7).adding(seconds: -1)
 		
@@ -145,23 +145,7 @@ class LoadFeedFromCacheUseCaseTests: XCTestCase {
 		return (sut, store)
 	}
 	
-	private func anyNSError() -> NSError {
-		NSError(domain: "Any Error", code: 0)
-	}
 	
-	private func uniqueImageFeed() -> (models: [FeedImage], local: [LocalFeedImage]) {
-		let items = [uniqueImage(), uniqueImage()]
-		let localItems = items.map { LocalFeedImage(id: $0.id, description: $0.description, location: $0.location, url: $0.url) }
-		return (items, localItems)
-	}
-	
-	private func uniqueImage() -> FeedImage {
-		return FeedImage(id: UUID(), description: "any", location: "any", url: anyURL())
-	}
-	
-	private func anyURL() -> URL {
-		return URL(string: "https://any-url.com")!
-	}
 	
 	private func expect(_ sut: LocalFeedLoader, toCompleteWith expectedResult: LocalFeedLoader.LoadResult, when action: () -> Void, file: StaticString = #file, line: UInt = #line) {
 		let exp = expectation(description: "Wait for load completion")
@@ -179,16 +163,5 @@ class LoadFeedFromCacheUseCaseTests: XCTestCase {
 		}
 		action()
 		wait(for: [exp], timeout: 1.0)
-	}
-}
-
-// MARK: - Date Extensions
-private extension Date {
-	func adding(days: Int) -> Date {
-		return Calendar(identifier: .gregorian).date(byAdding: .day, value: days, to: self)!
-	}
-	
-	func adding(seconds: TimeInterval) -> Date {
-		return self + seconds
 	}
 }

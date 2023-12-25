@@ -18,6 +18,8 @@
 		FF547A202B1FC1DE005CFE0E /* RemoteFeedItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF547A1F2B1FC1DE005CFE0E /* RemoteFeedItem.swift */; };
 		FF547A222B1FC21A005CFE0E /* LocalFeedImage.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF547A212B1FC21A005CFE0E /* LocalFeedImage.swift */; };
 		FF6160E12B3A00790071B817 /* ValidateFeedCacheUseCaseTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF6160E02B3A00790071B817 /* ValidateFeedCacheUseCaseTests.swift */; };
+		FF6160E32B3A05070071B817 /* FeedCacheTestHelpers.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF6160E22B3A05070071B817 /* FeedCacheTestHelpers.swift */; };
+		FF6160E62B3A07B10071B817 /* SharedTestsHelpers.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF6160E52B3A07B10071B817 /* SharedTestsHelpers.swift */; };
 		FF64F0B62AE46BBA00D85265 /* XCTTestCase+MemoryLeakTracking.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF64F0B52AE46BBA00D85265 /* XCTTestCase+MemoryLeakTracking.swift */; };
 		FF64F0B82AE5FCBD00D85265 /* URLSessionHTTPClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF64F0B72AE5FCBD00D85265 /* URLSessionHTTPClient.swift */; };
 		FF71185D2AE0CEBC00166796 /* URLSessionHTTPClientTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF71185C2AE0CEBC00166796 /* URLSessionHTTPClientTests.swift */; };
@@ -60,6 +62,8 @@
 		FF547A1F2B1FC1DE005CFE0E /* RemoteFeedItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteFeedItem.swift; sourceTree = "<group>"; };
 		FF547A212B1FC21A005CFE0E /* LocalFeedImage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalFeedImage.swift; sourceTree = "<group>"; };
 		FF6160E02B3A00790071B817 /* ValidateFeedCacheUseCaseTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ValidateFeedCacheUseCaseTests.swift; sourceTree = "<group>"; };
+		FF6160E22B3A05070071B817 /* FeedCacheTestHelpers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeedCacheTestHelpers.swift; sourceTree = "<group>"; };
+		FF6160E52B3A07B10071B817 /* SharedTestsHelpers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SharedTestsHelpers.swift; sourceTree = "<group>"; };
 		FF64F0B52AE46BBA00D85265 /* XCTTestCase+MemoryLeakTracking.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "XCTTestCase+MemoryLeakTracking.swift"; sourceTree = "<group>"; };
 		FF64F0B72AE5FCBD00D85265 /* URLSessionHTTPClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = URLSessionHTTPClient.swift; sourceTree = "<group>"; };
 		FF71185C2AE0CEBC00166796 /* URLSessionHTTPClientTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = URLSessionHTTPClientTests.swift; sourceTree = "<group>"; };
@@ -121,18 +125,28 @@
 		FF41A7092B05630D00F97169 /* Feed Cache */ = {
 			isa = PBXGroup;
 			children = (
+				FF6160E42B3A05940071B817 /* Helpers */,
 				FF41A70A2B05634A00F97169 /* CacheFeedUseCaseTests.swift */,
 				FF37B2582B2A6CAD004C3C43 /* LoadFeedFromCacheUseCaseTests.swift */,
 				FF6160E02B3A00790071B817 /* ValidateFeedCacheUseCaseTests.swift */,
-				FF37B25A2B2A6FCA004C3C43 /* FeedStoreSpy.swift */,
 			);
 			path = "Feed Cache";
+			sourceTree = "<group>";
+		};
+		FF6160E42B3A05940071B817 /* Helpers */ = {
+			isa = PBXGroup;
+			children = (
+				FF6160E22B3A05070071B817 /* FeedCacheTestHelpers.swift */,
+				FF37B25A2B2A6FCA004C3C43 /* FeedStoreSpy.swift */,
+			);
+			path = Helpers;
 			sourceTree = "<group>";
 		};
 		FF64F0B42AE46B9B00D85265 /* Helpers */ = {
 			isa = PBXGroup;
 			children = (
 				FF64F0B52AE46BBA00D85265 /* XCTTestCase+MemoryLeakTracking.swift */,
+				FF6160E52B3A07B10071B817 /* SharedTestsHelpers.swift */,
 			);
 			path = Helpers;
 			sourceTree = "<group>";
@@ -366,8 +380,10 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				FF6160E32B3A05070071B817 /* FeedCacheTestHelpers.swift in Sources */,
 				FF6160E12B3A00790071B817 /* ValidateFeedCacheUseCaseTests.swift in Sources */,
 				FF98B1EF2AA85765008F4E6C /* LoadFeedFromRemoteUseCaseTests.swift in Sources */,
+				FF6160E62B3A07B10071B817 /* SharedTestsHelpers.swift in Sources */,
 				FF71185D2AE0CEBC00166796 /* URLSessionHTTPClientTests.swift in Sources */,
 				FF37B25B2B2A6FCA004C3C43 /* FeedStoreSpy.swift in Sources */,
 				FF41A70B2B05634A00F97169 /* CacheFeedUseCaseTests.swift in Sources */,

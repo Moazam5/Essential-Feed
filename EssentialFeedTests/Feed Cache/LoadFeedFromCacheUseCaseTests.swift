@@ -70,13 +70,13 @@ class LoadFeedFromCacheUseCaseTests: XCTestCase {
 		}
 	}
 	
-	func test_load_deletesCacheOnRetrievalError() {
+	func test_load_hasNoSidedEffectsOnRetrievalError() {
 		let (sut, store) = self.makeSUT()
 		
 		sut.load(completion: { _ in })
 		store.completeRetrieval(with: self.anyNSError())
 		
-		XCTAssertEqual(store.receivedMessages, [.retrieve, .deleteCacheFeed])
+		XCTAssertEqual(store.receivedMessages, [.retrieve])
 	}
 	
 	func test_load_doesNotDeleteCacheOnEmptyCache() {

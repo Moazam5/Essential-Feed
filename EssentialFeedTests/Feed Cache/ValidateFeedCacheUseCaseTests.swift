@@ -45,6 +45,29 @@ class ValidateFeedCacheUseCaseTests: XCTestCase {
 		XCTAssertEqual(store.receivedMessages, [.retrieve])
 	}
 	
+	func test_validateCache_deletesSevenDaysOldCache() {
+		let (sut, store) = self.makeSUT()
+		let feed = uniqueImageFeed()
+		let fixedCurrentDate = Date()
+		let lessThanSevenDayOldTimestamp = fixedCurrentDate.adding(days: -7)
+		
+		sut.validateCache()
+		store.completeRetrieval(with: feed.local, timestamp: lessThanSevenDayOldTimestamp)
+		
+		XCTAssertEqual(store.receivedMessages, [.retrieve, .deleteCacheFeed])
+	}
+	
+	func test_validateCache_deletesMoreThanSevenDaysOldCache() {
+		let (sut, store) = self.makeSUT()
+		let feed = uniqueImageFeed()
+		let fixedCurrentDate = Date()
+		let lessThanSevenDayOldTimestamp = fixedCurrentDate.adding(days: -7).adding(seconds: -1)
+		
+		sut.validateCache()
+		store.completeRetrieval(with: feed.local, timestamp: lessThanSevenDayOldTimestamp)
+		
+		XCTAssertEqual(store.receivedMessages, [.retrieve, .deleteCacheFeed])
+	}
 	// MARK: - Helpers
 	
 	private func makeSUT(currentDate: @escaping (() -> Date) = Date.init, file: StaticString = #file, line: UInt = #line) -> (sut: LocalFeedLoader, store: FeedStoreSpy) {

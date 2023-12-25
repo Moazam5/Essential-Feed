@@ -100,7 +100,7 @@ class LoadFeedFromCacheUseCaseTests: XCTestCase {
 		XCTAssertEqual(store.receivedMessages, [.retrieve])
 	}
 	
-	func test_load_deletesCacheOnSevenDaysOldCache() {
+	func test_load_hasNoSideEffectsOnSevenDaysOldCache() {
 		let (sut, store) = self.makeSUT()
 		let feed = uniqueImageFeed()
 		let fixedCurrentDate = Date()
@@ -109,10 +109,10 @@ class LoadFeedFromCacheUseCaseTests: XCTestCase {
 		sut.load(completion: { _ in })
 		store.completeRetrieval(with: feed.local, timestamp: lessThanSevenDayOldTimestamp)
 		
-		XCTAssertEqual(store.receivedMessages, [.retrieve, .deleteCacheFeed])
+		XCTAssertEqual(store.receivedMessages, [.retrieve])
 	}
 	
-	func test_load_deletesCacheOnMoreThanSevenDaysOldCache() {
+	func test_load_hasNoSideEffectOnMoreThanSevenDaysOldCache() {
 		let (sut, store) = self.makeSUT()
 		let feed = uniqueImageFeed()
 		let fixedCurrentDate = Date()
@@ -121,7 +121,7 @@ class LoadFeedFromCacheUseCaseTests: XCTestCase {
 		sut.load(completion: { _ in })
 		store.completeRetrieval(with: feed.local, timestamp: lessThanSevenDayOldTimestamp)
 		
-		XCTAssertEqual(store.receivedMessages, [.retrieve, .deleteCacheFeed])
+		XCTAssertEqual(store.receivedMessages, [.retrieve])
 	}
 	
 	func test_load_doesNotDeliverResultAfterSUTInstanceHasBeenDeallocated() {

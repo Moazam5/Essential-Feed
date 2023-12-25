@@ -73,8 +73,7 @@ class LoadFeedFromCacheUseCaseTests: XCTestCase {
 	func test_load_deletesCacheOnRetrievalError() {
 		let (sut, store) = self.makeSUT()
 		
-		sut.load(completion: {_ in })
-		
+		sut.load(completion: { _ in })
 		store.completeRetrieval(with: self.anyNSError())
 		
 		XCTAssertEqual(store.receivedMessages, [.retrieve, .deleteCacheFeed])
@@ -83,12 +82,24 @@ class LoadFeedFromCacheUseCaseTests: XCTestCase {
 	func test_load_doesNotDeleteCacheOnEmptyCache() {
 		let (sut, store) = self.makeSUT()
 		
-		sut.load(completion: {_ in })
-		
+		sut.load(completion: { _ in })
 		store.completeRetrievalWithEmptyCache()
 		
 		XCTAssertEqual(store.receivedMessages, [.retrieve])
 	}
+	
+	func test_load_doesNotDeleteCacheOnLessThanSevenDaysOldCache() {
+		let (sut, store) = self.makeSUT()
+		let feed = self.uniqueImageFeed()
+		let fixedCurrentDate = Date()
+		let lessThanSevenDayOldTimestamp = fixedCurrentDate.adding(days: -7).adding(seconds: -1)
+		
+		sut.load(completion: { _ in })
+		store.completeRetrieval(with: feed.local, timestamp: lessThanSevenDayOldTimestamp )
+		
+		XCTAssertEqual(store.receivedMessages, [.retrieve])
+	}
+	
 	// MARK: - Helpers
 	
 	private func makeSUT(currentDate: @escaping (() -> Date) = Date.init, file: StaticString = #file, line: UInt = #line) -> (sut: LocalFeedLoader, store: FeedStoreSpy) {

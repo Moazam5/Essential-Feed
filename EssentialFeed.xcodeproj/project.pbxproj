@@ -21,6 +21,7 @@
 		FF6160E32B3A05070071B817 /* FeedCacheTestHelpers.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF6160E22B3A05070071B817 /* FeedCacheTestHelpers.swift */; };
 		FF6160E62B3A07B10071B817 /* SharedTestsHelpers.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF6160E52B3A07B10071B817 /* SharedTestsHelpers.swift */; };
 		FF6160E82B3A3E390071B817 /* FeedCachePolicy.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF6160E72B3A3E390071B817 /* FeedCachePolicy.swift */; };
+		FF6160EA2B3AAECF0071B817 /* CodableFeedStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF6160E92B3AAECF0071B817 /* CodableFeedStoreTests.swift */; };
 		FF64F0B62AE46BBA00D85265 /* XCTTestCase+MemoryLeakTracking.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF64F0B52AE46BBA00D85265 /* XCTTestCase+MemoryLeakTracking.swift */; };
 		FF64F0B82AE5FCBD00D85265 /* URLSessionHTTPClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF64F0B72AE5FCBD00D85265 /* URLSessionHTTPClient.swift */; };
 		FF71185D2AE0CEBC00166796 /* URLSessionHTTPClientTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF71185C2AE0CEBC00166796 /* URLSessionHTTPClientTests.swift */; };
@@ -66,6 +67,7 @@
 		FF6160E22B3A05070071B817 /* FeedCacheTestHelpers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeedCacheTestHelpers.swift; sourceTree = "<group>"; };
 		FF6160E52B3A07B10071B817 /* SharedTestsHelpers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SharedTestsHelpers.swift; sourceTree = "<group>"; };
 		FF6160E72B3A3E390071B817 /* FeedCachePolicy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeedCachePolicy.swift; sourceTree = "<group>"; };
+		FF6160E92B3AAECF0071B817 /* CodableFeedStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CodableFeedStoreTests.swift; sourceTree = "<group>"; };
 		FF64F0B52AE46BBA00D85265 /* XCTTestCase+MemoryLeakTracking.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "XCTTestCase+MemoryLeakTracking.swift"; sourceTree = "<group>"; };
 		FF64F0B72AE5FCBD00D85265 /* URLSessionHTTPClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = URLSessionHTTPClient.swift; sourceTree = "<group>"; };
 		FF71185C2AE0CEBC00166796 /* URLSessionHTTPClientTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = URLSessionHTTPClientTests.swift; sourceTree = "<group>"; };
@@ -131,6 +133,7 @@
 				FF41A70A2B05634A00F97169 /* CacheFeedUseCaseTests.swift */,
 				FF37B2582B2A6CAD004C3C43 /* LoadFeedFromCacheUseCaseTests.swift */,
 				FF6160E02B3A00790071B817 /* ValidateFeedCacheUseCaseTests.swift */,
+				FF6160E92B3AAECF0071B817 /* CodableFeedStoreTests.swift */,
 			);
 			path = "Feed Cache";
 			sourceTree = "<group>";
@@ -384,6 +387,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				FF6160EA2B3AAECF0071B817 /* CodableFeedStoreTests.swift in Sources */,
 				FF6160E32B3A05070071B817 /* FeedCacheTestHelpers.swift in Sources */,
 				FF6160E12B3A00790071B817 /* ValidateFeedCacheUseCaseTests.swift in Sources */,
 				FF98B1EF2AA85765008F4E6C /* LoadFeedFromRemoteUseCaseTests.swift in Sources */,

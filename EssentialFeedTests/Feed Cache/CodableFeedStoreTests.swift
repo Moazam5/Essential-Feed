@@ -65,14 +65,14 @@ class CodableFeedStoreTests: XCTestCase {
 	
 	override func setUp() {
 		super.setUp()
-		try? FileManager.default.removeItem(at: testSpecificStoreURL())
+		setupEmptyStoreState()
 	}
-	
+		
 	override func tearDown() {
 		super.tearDown()
-		try? FileManager.default.removeItem(at: testSpecificStoreURL())
+		undoStoreSideEffects()
 	}
-	
+		
 	func test_retrieve_deliversEmptyOnEmptyCache() {
 		let sut = makeSUT()
 		let exp = expectation(description: "wait for cache retrieval")
@@ -137,5 +137,17 @@ class CodableFeedStoreTests: XCTestCase {
 	
 	private func testSpecificStoreURL() -> URL {
 		return FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first!.appending(path: "\(type(of: self)).store")
+	}
+	
+	private func setupEmptyStoreState() {
+		self.deleteStoreArtifacts()
+	}
+	
+	private func undoStoreSideEffects() {
+		self.deleteStoreArtifacts()
+	}
+	
+	private func deleteStoreArtifacts() {
+		try? FileManager.default.removeItem(at: testSpecificStoreURL())
 	}
 }

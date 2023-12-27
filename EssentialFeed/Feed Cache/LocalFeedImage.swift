@@ -8,7 +8,7 @@
 import Foundation
 
 /// NOTE:   By separating the Local Feed Item and FeedItem, we allow them to change at their own pace. This is important for decentralization, we can develop thing in parallel. This is called DTO
-public struct LocalFeedImage: Equatable {
+public struct LocalFeedImage: Equatable, Codable {
 	public let id: UUID
 	public let description: String?
 	public let location: String?

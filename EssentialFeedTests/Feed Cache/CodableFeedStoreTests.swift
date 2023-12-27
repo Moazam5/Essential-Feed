@@ -75,17 +75,8 @@ class CodableFeedStoreTests: XCTestCase {
 		
 	func test_retrieve_deliversEmptyOnEmptyCache() {
 		let sut = makeSUT()
-		let exp = expectation(description: "wait for cache retrieval")
-		sut.retrieve { result in
-			switch result {
-				case .empty:
-					break
-				default:
-					XCTFail("Expected empty result, got \(result) instead")
-			}
-			exp.fulfill()
-		}
-		wait(for: [exp], timeout: 1.0)
+
+		expect(sut, toRetrieve: .empty)
 	}
 	
 	func test_retrieve_hasNoSideEffectsOnEmptyCache() {
@@ -109,22 +100,15 @@ class CodableFeedStoreTests: XCTestCase {
 		let sut = makeSUT()
 		let feed = uniqueImageFeed().local
 		let timestamp = Date()
+		
 		let exp = expectation(description: "wait for cache retrieval")
 		sut.insert(feed, timestamp: timestamp) { insertionError in
 			XCTAssertNil(insertionError, "Expected Feed to be inserted successfully.")
-			
-			sut.retrieve { retrievedResult in
-				switch retrievedResult {
-					case let .found(retrievedFeed, retrievedTimestamp):
-						XCTAssertEqual(retrievedFeed, feed)
-						XCTAssertEqual(retrievedTimestamp, timestamp)
-					default:
-						XCTFail("Expected found result with feed \(feed) and timestamp \(timestamp) and got \(retrievedResult) instead)")
-				}
-				exp.fulfill()
-			}
+			exp.fulfill()
 		}
 		wait(for: [exp], timeout: 1.0)
+		
+		expect(sut, toRetrieve: .found(feed: feed, timestamp: timestamp))
 	}
 	
 	func test_retrieve_hasNoSideEffectsOnNonEmptyCache() {
@@ -156,6 +140,24 @@ class CodableFeedStoreTests: XCTestCase {
 	
 	// MARK: - Helpers
 	
+	private func expect(_ sut: CodableFeedStore, toRetrieve expectedResult: RetrievedCachedFeedResult, file: StaticString = #file, line: UInt = #line) {
+		let exp = expectation(description: "Wait for cache retrieval")
+		sut.retrieve { retrievedResult in
+			switch (retrievedResult, expectedResult) {
+				case (.empty, .empty):
+					break
+				case let (.found(retrieved), .found(expected)):
+					XCTAssertEqual(retrieved.timestamp, expected.timestamp)
+					XCTAssertEqual(retrieved.feed, expected.feed)
+				default:
+					XCTFail("Expected to retrueve \(expectedResult), got \(retrievedResult) instead)", file: file, line: line)
+			}
+			exp.fulfill()
+		}
+		
+		wait(for: [exp], timeout: 1.0)
+	}
+
 	private func makeSUT(file: StaticString = #file, line: UInt = #line) -> CodableFeedStore {
 		let sut = CodableFeedStore(storeURL: testSpecificStoreURL())
 		trackForMemoryLeaks(sut, file: file, line: line)
@@ -177,4 +179,5 @@ class CodableFeedStoreTests: XCTestCase {
 	private func deleteStoreArtifacts() {
 		try? FileManager.default.removeItem(at: testSpecificStoreURL())
 	}
+	
 }

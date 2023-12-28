@@ -118,7 +118,7 @@ class CodableFeedStoreTests: XCTestCase {
 	}
 	
 	func test_retrieve_hasNoSideEffectsOnFailure() {
-		let sut = makeSUT()
+		let sut = makeSUT(storeURL: testSpecificStoreURL())
 		
 		try! "Caching Failed".write(to: testSpecificStoreURL(), atomically: true, encoding: .utf8)
 		
@@ -160,8 +160,8 @@ class CodableFeedStoreTests: XCTestCase {
 		wait(for: [exp], timeout: 1.0)
 	}
 	
-	private func makeSUT(file: StaticString = #file, line: UInt = #line) -> CodableFeedStore {
-		let sut = CodableFeedStore(storeURL: testSpecificStoreURL())
+	private func makeSUT(storeURL: URL? = nil, file: StaticString = #file, line: UInt = #line) -> CodableFeedStore {
+		let sut = CodableFeedStore(storeURL: storeURL ?? testSpecificStoreURL())
 		trackForMemoryLeaks(sut, file: file, line: line)
 		return sut
 	}

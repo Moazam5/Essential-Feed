@@ -23,7 +23,7 @@ class CodableFeedStore {
 			return self.feed.map { $0.local }
 		}
 	}
-
+	
 	private struct CodableFeedImage: Codable {
 		private let id: UUID
 		private let description: String?
@@ -47,9 +47,13 @@ class CodableFeedStore {
 			return completion(.empty)
 		}
 		
-		let decoder = JSONDecoder()
-		let cache = try! decoder.decode(Cache.self, from: data)
-		completion(.found(feed: cache.localFeed, timestamp: cache.timestamp))
+		do {
+			let decoder = JSONDecoder()
+			let cache = try decoder.decode(Cache.self, from: data)
+			completion(.found(feed: cache.localFeed, timestamp: cache.timestamp))
+		} catch {
+			completion(.failure(error))
+		}
 	}
 	
 	func insert(_ feed: [LocalFeedImage], timestamp: Date, completion: @escaping FeedStore.InsertionCompletion) {
@@ -67,15 +71,15 @@ class CodableFeedStoreTests: XCTestCase {
 		super.setUp()
 		setupEmptyStoreState()
 	}
-		
+	
 	override func tearDown() {
 		super.tearDown()
 		undoStoreSideEffects()
 	}
-		
+	
 	func test_retrieve_deliversEmptyOnEmptyCache() {
 		let sut = makeSUT()
-
+		
 		expect(sut, toRetrieve: .empty)
 	}
 	
@@ -105,19 +109,36 @@ class CodableFeedStoreTests: XCTestCase {
 		expect(sut, toRetrieveTwice: .found(feed: feed, timestamp: timestamp))
 	}
 	
+	func test_retrieve_deliversFailureOnRetrievalError() {
+		let sut = makeSUT()
+		
+		try! "Caching Failed".write(to: testSpecificStoreURL(), atomically: true, encoding: .utf8)
+		
+		expect(sut, toRetrieve: .failure(anyNSError()))
+	}
+	
+	func test_retrieve_hasNoSideEffectsOnFailure() {
+		let sut = makeSUT()
+		
+		try! "Caching Failed".write(to: testSpecificStoreURL(), atomically: true, encoding: .utf8)
+		
+		expect(sut, toRetrieve: .failure(anyNSError()))
+	}
+	
 	// MARK: - Helpers
 	
 	private func expect(_ sut: CodableFeedStore, toRetrieve expectedResult: RetrievedCachedFeedResult, file: StaticString = #file, line: UInt = #line) {
 		let exp = expectation(description: "Wait for cache retrieval")
 		sut.retrieve { retrievedResult in
 			switch (retrievedResult, expectedResult) {
-				case (.empty, .empty):
+				case (.empty, .empty),
+					(.failure, .failure):
 					break
 				case let (.found(retrieved), .found(expected)):
 					XCTAssertEqual(retrieved.timestamp, expected.timestamp)
 					XCTAssertEqual(retrieved.feed, expected.feed)
 				default:
-					XCTFail("Expected to retrueve \(expectedResult), got \(retrievedResult) instead)", file: file, line: line)
+					XCTFail("Expected to retrieve \(expectedResult), got \(retrievedResult) instead)", file: file, line: line)
 			}
 			exp.fulfill()
 		}

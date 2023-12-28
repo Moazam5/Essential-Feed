@@ -122,7 +122,7 @@ class CodableFeedStoreTests: XCTestCase {
 		
 		try! "Caching Failed".write(to: testSpecificStoreURL(), atomically: true, encoding: .utf8)
 		
-		expect(sut, toRetrieve: .failure(anyNSError()))
+		expect(sut, toRetrieveTwice: .failure(anyNSError()))
 	}
 	
 	// MARK: - Helpers

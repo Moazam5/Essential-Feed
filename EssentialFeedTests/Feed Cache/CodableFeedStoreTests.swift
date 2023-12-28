@@ -57,11 +57,15 @@ class CodableFeedStore {
 	}
 	
 	func insert(_ feed: [LocalFeedImage], timestamp: Date, completion: @escaping FeedStore.InsertionCompletion) {
-		let encoder = JSONEncoder()
-		let cache = Cache(feed: feed.map(CodableFeedImage.init), timestamp: timestamp)
-		let encoded = try! encoder.encode(cache)
-		try! encoded.write(to: storeURL)
-		completion(nil)
+		do {
+			let encoder = JSONEncoder()
+			let cache = Cache(feed: feed.map(CodableFeedImage.init), timestamp: timestamp)
+			let encoded = try encoder.encode(cache)
+			try encoded.write(to: storeURL)
+			completion(nil)
+		} catch {
+			completion(error as NSError)
+		}
 	}
 }
 
@@ -125,6 +129,30 @@ class CodableFeedStoreTests: XCTestCase {
 		expect(sut, toRetrieveTwice: .failure(anyNSError()))
 	}
 	
+	func test_insert_overridesPreviouslyInsertedCacheValues() {
+		let sut = makeSUT(storeURL: testSpecificStoreURL())
+		
+		let firstInsertionError = insert((uniqueImageFeed().local, Date()), to: sut)
+		XCTAssertNil(firstInsertionError, "Expected to insert cache successfully")
+		
+		let latestFeed = uniqueImageFeed().local
+		let latestTimestamp = Date()
+		
+		let latestInsertionError = insert((feed: latestFeed, timestamp: latestTimestamp), to: sut)
+		expect(sut, toRetrieve: .found(feed: latestFeed, timestamp: latestTimestamp))
+	}
+	
+	func test_insert_deliversErrorOnInsertionError() {
+		let invalidStoreURL = URL(string: "invalid://store-url")!
+		let sut = makeSUT(storeURL: invalidStoreURL)
+		let feed = uniqueImageFeed().local
+		let timestamp = Date()
+		
+		let insertionError = insert((feed: feed, timestamp: timestamp), to: sut)
+		XCTAssertNotNil(insertionError, "Expecteed cache insertion to fail with an error.")
+		expect(sut, toRetrieve: .empty)
+	}
+	
 	// MARK: - Helpers
 	
 	private func expect(_ sut: CodableFeedStore, toRetrieve expectedResult: RetrievedCachedFeedResult, file: StaticString = #file, line: UInt = #line) {
@@ -151,13 +179,16 @@ class CodableFeedStoreTests: XCTestCase {
 		expect(sut, toRetrieve: expectedResult)
 	}
 	
-	private func insert(_ cache: (feed: [LocalFeedImage], timestamp: Date), to sut: CodableFeedStore) {
+	@discardableResult
+	private func insert(_ cache: (feed: [LocalFeedImage], timestamp: Date), to sut: CodableFeedStore) -> Error? {
 		let exp = expectation(description: "wait for cache retrieval")
-		sut.insert(cache.feed, timestamp: cache.timestamp) { insertionError in
-			XCTAssertNil(insertionError, "Expected Feed to be inserted successfully.")
+		var insertionError: Error?
+		sut.insert(cache.feed, timestamp: cache.timestamp) { receivedInsertionError in
+			insertionError = receivedInsertionError
 			exp.fulfill()
 		}
 		wait(for: [exp], timeout: 1.0)
+		return insertionError
 	}
 	
 	private func makeSUT(storeURL: URL? = nil, file: StaticString = #file, line: UInt = #line) -> CodableFeedStore {

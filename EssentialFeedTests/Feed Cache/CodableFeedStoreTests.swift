@@ -69,6 +69,10 @@ class CodableFeedStore {
 	}
 	
 	func deleteCacheFeed(completion: @escaping FeedStore.DeletionCompletion) {
+		guard FileManager.default.fileExists(atPath: storeURL.path) else {
+			return completion(nil)
+		}
+		try! FileManager.default.removeItem(at: self.storeURL)
 		completion(nil)
 	}
 }
@@ -167,6 +171,23 @@ class CodableFeedStoreTests: XCTestCase {
 		}
 		
 		wait(for: [exp])
+		expect(sut, toRetrieve: .empty)
+	}
+	
+	func test_delete_emptiesPreviouslyInsertedCache() {
+		let sut = makeSUT()
+		let feed = uniqueImageFeed().local
+		let timestamp = Date()
+		let exp = expectation(description: "Wait for cache deletion")
+		
+		insert((feed: feed, timestamp: timestamp), to: sut)
+		
+		sut.deleteCacheFeed { deletionError in
+			XCTAssertNil(deletionError, "Expected non-empty cache deletion to succeed")
+			exp.fulfill()
+		}
+		
+		wait(for: [exp], timeout: 1.0)
 		expect(sut, toRetrieve: .empty)
 	}
 	

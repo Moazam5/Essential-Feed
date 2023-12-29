@@ -67,6 +67,10 @@ class CodableFeedStore {
 			completion(error as NSError)
 		}
 	}
+	
+	func deleteCacheFeed(completion: @escaping FeedStore.DeletionCompletion) {
+		completion(nil)
+	}
 }
 
 class CodableFeedStoreTests: XCTestCase {
@@ -150,6 +154,19 @@ class CodableFeedStoreTests: XCTestCase {
 		
 		let insertionError = insert((feed: feed, timestamp: timestamp), to: sut)
 		XCTAssertNotNil(insertionError, "Expecteed cache insertion to fail with an error.")
+		expect(sut, toRetrieve: .empty)
+	}
+	
+	func test_delete_hasNoSideEffectsOnEmptyCache() {
+		let sut = makeSUT()
+		let exp = expectation(description: "Wait for delete to complete")
+		
+		sut.deleteCacheFeed { deletionError in
+			XCTAssertNil(deletionError, "Expected empty cache deletion to succeed.")
+			exp.fulfill()
+		}
+		
+		wait(for: [exp])
 		expect(sut, toRetrieve: .empty)
 	}
 	

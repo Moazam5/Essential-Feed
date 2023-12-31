@@ -8,6 +8,24 @@
 import XCTest
 import EssentialFeed
 
+protocol FeedStoreSpecs {
+	func test_retrieve_deliversEmptyOnEmptyCache()
+	func test_retrieve_hasNoSideEffectsOnEmptyCache()
+	func test_retrieve_deliversFoundValuesOnNonEmptyCache()
+	func test_retrieve_hasNoSideEffectsOnNonEmptyCache()
+	func test_retrieve_deliversFailureOnRetrievalError()
+	func test_retrieve_hasNoSideEffectsOnFailure()
+	
+	func test_insert_overridesPreviouslyInsertedCacheValues()
+	func test_insert_deliversErrorOnInsertionError()
+	
+	func test_delete_hasNoSideEffectsOnEmptyCache()
+	func test_delete_emptiesPreviouslyInsertedCache()
+	func test_delete_deliversErrorOnDeletionError()
+	
+	func test_storeSideEffects_runSerially()
+}
+
 class CodableFeedStoreTests: XCTestCase {
 	
 	override func setUp() {
@@ -68,17 +86,40 @@ class CodableFeedStoreTests: XCTestCase {
 		expect(sut, toRetrieveTwice: .failure(anyNSError()))
 	}
 	
-	func test_insert_overridesPreviouslyInsertedCacheValues() {
+	func test_insert_deliversNoErrorOnEmptyCache() {
 		let sut = makeSUT(storeURL: testSpecificStoreURL())
 		
-		let firstInsertionError = insert((uniqueImageFeed().local, Date()), to: sut)
-		XCTAssertNil(firstInsertionError, "Expected to insert cache successfully")
+		let insertionError = insert((uniqueImageFeed().local, Date()), to: sut)
+		XCTAssertNil(insertionError, "Expected to insert cache successfully")
+	}
+	
+	func test_insert_deliversNoErrorOnNonEmptyCache() {
+		let sut = makeSUT(storeURL: testSpecificStoreURL())
 		
+		insert((uniqueImageFeed().local, Date()), to: sut)
+		
+		let insertionError = insert((feed: uniqueImageFeed().local, timestamp: Date()), to: sut)
+		XCTAssertNil(insertionError, "Expected to override cache successfully.")
+	}
+	
+	func test_insert_overridesPreviouslyInsertedCacheValues() {
+		let sut = makeSUT(storeURL: testSpecificStoreURL())
+		insert((uniqueImageFeed().local, Date()), to: sut)
 		let latestFeed = uniqueImageFeed().local
 		let latestTimestamp = Date()
-		
-		let latestInsertionError = insert((feed: latestFeed, timestamp: latestTimestamp), to: sut)
+		insert((latestFeed, latestTimestamp), to: sut)
 		expect(sut, toRetrieve: .found(feed: latestFeed, timestamp: latestTimestamp))
+	}
+	
+	func test_insert_hasNoSideEffectsOnInsertionError() {
+		let invalidStoreURL = URL(string: "invalid://store-url")!
+		let sut = makeSUT(storeURL: invalidStoreURL)
+		let feed = uniqueImageFeed().local
+		let timestamp = Date()
+		
+		insert((feed, timestamp), to: sut)
+		
+		expect(sut, toRetrieve: .empty)
 	}
 	
 	func test_insert_deliversErrorOnInsertionError() {
@@ -92,11 +133,27 @@ class CodableFeedStoreTests: XCTestCase {
 		expect(sut, toRetrieve: .empty)
 	}
 	
-	func test_delete_hasNoSideEffectsOnEmptyCache() {
+	func test_delete_deliversNoErrorOnEmptyCache() {
 		let sut = makeSUT()
 		let deletionError = deleteCache(from: sut)
 		XCTAssertNil(deletionError, "Expected empty cache deletion to succeed")
+	}
+	
+	func test_delete_hasNoSideEffectsOnEmptyCache() {
+		let sut = makeSUT()
+		deleteCache(from: sut)
 		expect(sut, toRetrieve: .empty)
+	}
+	
+	func test_delete_deliversNoErrorOnNonEmptyCache() {
+		let sut = makeSUT()
+		let feed = uniqueImageFeed().local
+		let timestamp = Date()
+		
+		insert((feed: feed, timestamp: timestamp), to: sut)
+		
+		let deletionError = deleteCache(from: sut)
+		XCTAssertNil(deletionError, "Expected non-empty cache deletion to succeed")
 	}
 	
 	func test_delete_emptiesPreviouslyInsertedCache() {
@@ -106,8 +163,16 @@ class CodableFeedStoreTests: XCTestCase {
 		
 		insert((feed: feed, timestamp: timestamp), to: sut)
 		
-		let deletionError = deleteCache(from: sut)
-		XCTAssertNil(deletionError, "Expected non-empty cache deletion to succeed")
+		deleteCache(from: sut)
+		
+		expect(sut, toRetrieve: .empty)
+	}
+	
+	func test_delete_hasNoSideEffectsOnDeletionError() {
+		let noDeletePermissionURL = cachesDirectory()
+		let sut = makeSUT(storeURL: noDeletePermissionURL)
+		
+		deleteCache(from: sut)
 		
 		expect(sut, toRetrieve: .empty)
 	}
@@ -184,7 +249,8 @@ class CodableFeedStoreTests: XCTestCase {
 		wait(for: [exp], timeout: 1.0)
 		return insertionError
 	}
-	
+
+	@discardableResult
 	private func deleteCache(from sut: FeedStore) -> Error? {
 		let exp = expectation(description: "Wait for delete to complete")
 		var deletionError: Error?

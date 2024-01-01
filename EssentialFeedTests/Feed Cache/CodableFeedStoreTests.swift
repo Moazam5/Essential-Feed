@@ -8,7 +8,7 @@
 import XCTest
 import EssentialFeed
 
-class CodableFeedStoreTests: XCTestCase, FeedStoreSpecs {
+class CodableFeedStoreTests: XCTestCase, FailableFeedStoreSpecs {
 	
 	override func setUp() {
 		super.setUp()
@@ -48,7 +48,7 @@ class CodableFeedStoreTests: XCTestCase, FeedStoreSpecs {
 		
 		try! "Caching Failed".write(to: testSpecificStoreURL(), atomically: true, encoding: .utf8)
 		
-		expect(sut, toRetrieve: .failure(anyNSError()))
+		assertThatRetrieveDeliversFailureOnRetrievalError(on: sut)
 	}
 	
 	func test_retrieve_hasNoSideEffectsOnFailure() {
@@ -56,7 +56,7 @@ class CodableFeedStoreTests: XCTestCase, FeedStoreSpecs {
 		
 		try! "Caching Failed".write(to: testSpecificStoreURL(), atomically: true, encoding: .utf8)
 		
-		expect(sut, toRetrieveTwice: .failure(anyNSError()))
+		assertThatRetrieveHasNoSideEffectsOnFailure(on: sut)
 	}
 	
 	func test_insert_deliversNoErrorOnEmptyCache() {

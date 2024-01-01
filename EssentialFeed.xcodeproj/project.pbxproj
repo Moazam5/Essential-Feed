@@ -146,11 +146,7 @@
 				FF37B2582B2A6CAD004C3C43 /* LoadFeedFromCacheUseCaseTests.swift */,
 				FF6160E02B3A00790071B817 /* ValidateFeedCacheUseCaseTests.swift */,
 				FF6160E92B3AAECF0071B817 /* CodableFeedStoreTests.swift */,
-				FF6160ED2B4153000071B817 /* FeedStoreSpecs.swift */,
-				FF6160F52B4247AA0071B817 /* XCTestCase+FailableDeleteFeedStoreSpecs.swift */,
-				FF6160EF2B4241200071B817 /* XCTestCase+FeedStoreSpecs.swift */,
-				FF6160F32B4246CD0071B817 /* XCTestCase+FailableInsertFeedStoreSpecs.swift */,
-				FF6160F12B4245750071B817 /* XCTestCase+FailableRetrieveFeedStoreSpecs.swift */,
+				FF6160F72B4248470071B817 /* FeedStoreSpecs */,
 			);
 			path = "Feed Cache";
 			sourceTree = "<group>";
@@ -162,6 +158,18 @@
 				FF37B25A2B2A6FCA004C3C43 /* FeedStoreSpy.swift */,
 			);
 			path = Helpers;
+			sourceTree = "<group>";
+		};
+		FF6160F72B4248470071B817 /* FeedStoreSpecs */ = {
+			isa = PBXGroup;
+			children = (
+				FF6160ED2B4153000071B817 /* FeedStoreSpecs.swift */,
+				FF6160F52B4247AA0071B817 /* XCTestCase+FailableDeleteFeedStoreSpecs.swift */,
+				FF6160EF2B4241200071B817 /* XCTestCase+FeedStoreSpecs.swift */,
+				FF6160F32B4246CD0071B817 /* XCTestCase+FailableInsertFeedStoreSpecs.swift */,
+				FF6160F12B4245750071B817 /* XCTestCase+FailableRetrieveFeedStoreSpecs.swift */,
+			);
+			path = FeedStoreSpecs;
 			sourceTree = "<group>";
 		};
 		FF64F0B42AE46B9B00D85265 /* Helpers */ = {

@@ -79,12 +79,8 @@ class CodableFeedStoreTests: XCTestCase, FailableFeedStoreSpecs {
 	func test_insert_hasNoSideEffectsOnInsertionError() {
 		let invalidStoreURL = URL(string: "invalid://store-url")!
 		let sut = makeSUT(storeURL: invalidStoreURL)
-		let feed = uniqueImageFeed().local
-		let timestamp = Date()
 		
-		insert((feed, timestamp), to: sut)
-		
-		expect(sut, toRetrieve: .empty)
+		assertThatInsertHasNoSideEffectsOnInsertionError(on: sut)
 	}
 	
 	func test_insert_deliversErrorOnInsertionError() {
@@ -93,9 +89,7 @@ class CodableFeedStoreTests: XCTestCase, FailableFeedStoreSpecs {
 		let feed = uniqueImageFeed().local
 		let timestamp = Date()
 		
-		let insertionError = insert((feed: feed, timestamp: timestamp), to: sut)
-		XCTAssertNotNil(insertionError, "Expecteed cache insertion to fail with an error.")
-		expect(sut, toRetrieve: .empty)
+		assertThatInsertDeliversErrorOnInsertionError(on: sut)
 	}
 	
 	func test_delete_deliversNoErrorOnEmptyCache() {
